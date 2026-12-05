@@ -289,6 +289,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             haloView.dictating = dictating
             haloView.dictPhase = t
             haloView.micStyle = MicStyle(rawValue: s.micStyle) ?? .studio
+            haloView.cursorScale = systemCursorScale
             haloView.needsDisplay = true
             lastHaloScale = shakeScale
             haloDirty = false
@@ -305,7 +306,17 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if tickCount % 6 == 0 { pollFocus(t) }
     }
 
+    /// How big the macOS pointer is set to be (1 = normal, up to 4).
+    var systemCursorScale: CGFloat = 1
+    func readSystemCursorScale() {
+        if let v = CFPreferencesCopyAppValue("mouseDriverCursorSize" as CFString,
+                                              "com.apple.universalaccess" as CFString) as? NSNumber {
+            systemCursorScale = min(max(CGFloat(truncating: v), 1), 4)
+        }
+    }
+
     func updateMic(_ t: TimeInterval) {
+        if tickCount % 120 == 0 { readSystemCursorScale() }
         let on = s.dictationMic && MicMonitor.inUse()
         if on { micLastOn = t }
         let shown = on || (t - micLastOn < 0.4)      // short grace period so it doesn't flicker

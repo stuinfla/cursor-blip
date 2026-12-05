@@ -78,6 +78,8 @@ class HaloView: NSView {
     var dictating = false                // another app is listening to the mic: draw a microphone
     var dictPhase: Double = 0
     var micStyle: MicStyle = .studio
+    var cursorScale: CGFloat = 1         // the system pointer size (Accessibility > Display > Pointer size)
+    var micOffset = true                 // keep the microphone beside the real pointer, never under it
 
     override func draw(_ dirtyRect: NSRect) {
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
@@ -139,7 +141,18 @@ class HaloView: NSView {
             p.stroke()
         }
 
-        if dictating { drawMic(ctx, at: c, r: r) } else { drawShape(ctx, at: c, r: r) }
+        if dictating {
+            // The real macOS pointer is always drawn above this window, so the microphone sits up and to the
+            // right of the pointer's tip, clear of the arrow and of the text underneath it.
+            var mc = c
+            if micOffset {
+                let est = max(r * 0.64, 24)
+                mc = CGPoint(x: c.x + est + 10 + 6 * cursorScale, y: c.y - est * 0.95 - 8)
+            }
+            drawMic(ctx, at: mc, r: r)
+        } else {
+            drawShape(ctx, at: c, r: r)
+        }
     }
 
     private func drawMic(_ ctx: CGContext, at c: CGPoint, r: CGFloat) {
