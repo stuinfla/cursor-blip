@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cursor Blip — know which window you're talking to</title>
+<meta name="description" content="A free Mac app for people who dictate across a dozen windows. It outlines the window you're typing in, marks your caret, and turns your pointer into a microphone while dictation is on.">
+<link rel="canonical" href="https://stuinfla.github.io/cursor-blip/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cursor Blip">
+<meta property="og:title" content="Cursor Blip — know where your words are going">
+<meta property="og:description" content="Free Mac app. Outlines the window you're typing in and turns your pointer into a microphone while you dictate. Never talk to the wrong window again.">
+<meta property="og:url" content="https://stuinfla.github.io/cursor-blip/">
+<meta property="og:image" content="https://stuinfla.github.io/cursor-blip/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A cluttered Mac desktop where one window is outlined in green with the label Typing to Notes, and the pointer has become a microphone.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cursor Blip — know where your words are going">
+<meta name="twitter:description" content="Free Mac app. Outlines the window you're typing in and turns your pointer into a microphone while you dictate.">
+<meta name="twitter:image" content="https://stuinfla.github.io/cursor-blip/og.png">
+<meta name="theme-color" content="#f2f5f1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%2322d98a' opacity='.35'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%2322d98a' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="desk.css">
+<style>
+:root{--ink:#12201a;--paper:#f2f5f1;--aur:#22d98a;--aurd:#0f9e62;--mute:#52605a;--line:#d8dfda;--red:#ff4b4b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.55 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px "Bricolage Grotesque",sans-serif;letter-spacing:-.01em;text-decoration:none}
+.logo i{width:26px;height:26px;border-radius:50%;border:3px solid var(--aur);box-shadow:0 0 0 6px rgba(34,217,138,.22)}
+header nav a{margin-left:24px;font-size:15px;font-weight:500;color:var(--mute);text-decoration:none}
+header nav a:hover{color:var(--ink)}
+h1,h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:0}
+.hero{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:center;padding:40px 0 64px}
+h1{font-size:clamp(44px,5.6vw,76px)}
+.lede{font-size:20px;color:#33433b;max-width:34ch;margin:22px 0 30px}
+.btns{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--aur);color:var(--ink);font-weight:600;font-size:17px;padding:15px 24px;border-radius:14px;text-decoration:none;box-shadow:0 10px 24px -10px rgba(15,158,98,.7);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 28px -12px rgba(15,158,98,.8)}
+.btn:focus-visible,.copy:focus-visible,.tog:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.link{font-weight:600;font-size:16px}
+.fine{font-size:14px;color:var(--mute);margin-top:16px}
+.stage .desk-frame{box-shadow:0 40px 80px -30px rgba(40,50,110,.45)}
+.under{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px;color:var(--mute);gap:12px}
+.tog{font:600 14px "Instrument Sans";border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:8px 16px;cursor:pointer;color:var(--ink)}
+.tog[aria-pressed=true]{background:var(--ink);color:#fff}
+section{padding:72px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(34px,4vw,52px);max-width:18ch}
+.story{display:grid;grid-template-columns:5fr 7fr;gap:48px}
+.story p{font-size:21px;line-height:1.5;margin:0 0 18px;max-width:38ch;color:#2a3a33}
+.story p strong{font-weight:600;background:linear-gradient(transparent 62%,rgba(34,217,138,.38) 0)}
+video{width:100%;border-radius:20px;background:#dfe8e2;display:block;box-shadow:0 30px 60px -28px rgba(30,40,80,.45)}
+.feat{display:grid;grid-template-columns:5fr 6fr;gap:56px;align-items:center;padding:34px 0}
+.feat+.feat{border-top:1px solid var(--line)}
+.feat h3{font:800 clamp(26px,3vw,36px)/1.08 "Bricolage Grotesque";letter-spacing:-.025em;margin:0 0 12px}
+.feat p{margin:0;color:var(--mute);max-width:40ch}
+.demo{position:relative;height:210px;border-radius:20px;background:linear-gradient(135deg,#b9cfe6,#cfd2ee 50%,#e3cfe8);overflow:hidden}
+.demo .w{position:absolute;background:#fff;border-radius:12px;box-shadow:0 14px 30px -14px rgba(30,40,80,.4)}
+.demo .l{position:absolute;height:8px;border-radius:4px;background:#e3e7ea}
+.demo svg.o{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@keyframes pl{50%{box-shadow:0 0 28px 6px rgba(34,217,138,.75)}}.pulse{animation:pl 2.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.demo .tag{position:absolute}
+.install{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:34px}
+.box{background:#fff;border-radius:22px;padding:30px;box-shadow:0 1px 0 var(--line),0 24px 44px -30px rgba(30,40,80,.4)}
+.box h3{font:800 26px "Bricolage Grotesque";letter-spacing:-.02em;margin:0 0 8px}
+.box p{margin:0 0 18px;color:var(--mute);font-size:16px}
+.cmd{display:flex;align-items:center;gap:10px;background:#18211d;color:#c9f5df;border-radius:14px;padding:14px 16px;font:500 13px "JetBrains Mono",monospace;overflow:auto}
+.cmd code{white-space:nowrap;flex:1}
+.copy{font:600 13px "Instrument Sans";border:0;border-radius:8px;padding:7px 12px;background:var(--aur);color:var(--ink);cursor:pointer}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:30px 0 0;padding:0;list-style:none;font-size:15px;color:var(--mute)}
+.facts li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--aur);margin-right:9px}
+dl{margin:34px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:26px 48px}
+dt{font-weight:600;margin-bottom:4px}dd{margin:0;color:var(--mute);font-size:16px}
+footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--mute);font-size:15px;display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between}
+@media(max-width:900px){.hero,.story,.feat,.install,dl{grid-template-columns:1fr}.hero{gap:30px}.lede{max-width:none}header nav a:not(:last-child){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="#top"><i></i>Cursor Blip</a>
+  <nav><a href="#video">Video</a><a href="#install">Install</a><a href="https://github.com/stuinfla/cursor-blip">GitHub</a></nav>
+</header>
+
+<main id="top">
+<div class="hero">
+  <div>
+    <h1>Know where your words are going.</h1>
+    <p class="lede">A Mac app for people who dictate across a dozen windows. It outlines the window you're typing in and turns your pointer into a microphone while you talk.</p>
+    <div class="btns">
+      <a class="btn" href="https://github.com/stuinfla/cursor-blip/releases/latest/download/Cursor-Blip.dmg">Download for Mac</a>
+      <a class="link" href="#video">Watch the 30-second video</a>
+    </div>
+    <p class="fine">Free and open source. macOS 13 or later, Apple silicon and Intel.</p>
+  </div>
+  <div class="stage">
+    <div class="desk-frame" id="frame" aria-label="Interactive demo of a busy Mac desktop with Cursor Blip running"></div>
+    <div class="under">
+      <span>Move over the desktop and click a window.</span>
+      <button class="tog" id="tog" aria-pressed="false">Turn dictation on</button>
+    </div>
+  </div>
+</div>
+</main>
+
+<section id="why">
+  <div class="story">
+    <h2>You can't see what you can't see.</h2>
+    <div>
+      <p>Six developer windows are open. You start explaining an idea out loud, the good version you won't say the same way twice.</p>
+      <p>Then you find out <strong>dictation was never on</strong>. Or it was on, and every word landed in the wrong window.</p>
+      <p>Cursor Blip makes both impossible to miss. The window you're typing in glows, and the pointer tells you the instant your Mac is listening.</p>
+    </div>
+  </div>
+</section>
+
+<section id="video">
+  <video controls playsinline preload="metadata" poster="poster.jpg" src="cursor-blip.mp4"></video>
+</section>
+
+<section>
+  <h2>Three signals. Zero guessing.</h2>
+  <div class="feat">
+    <div><h3>The window you're typing in is the one that glows.</h3><p>An animated outline and a small label, "Typing → Notes", follow keyboard focus across every window and every screen.</p></div>
+    <div class="demo" aria-hidden="true">
+      <div class="w" style="left:30px;top:46px;width:150px;height:120px"><i class="l" style="left:14px;top:30px;width:90px"></i><i class="l" style="left:14px;top:48px;width:110px"></i></div>
+      <div class="w" style="left:210px;top:54px;width:200px;height:132px"><i class="l" style="left:16px;top:34px;width:120px"></i><i class="l" style="left:16px;top:54px;width:150px"></i><i class="l" style="left:16px;top:74px;width:90px"></i></div>
+      <div class="pulse" style="position:absolute;left:198px;top:44px;width:224px;height:152px;border-radius:18px;border:3px solid #22d98a;box-shadow:0 0 18px 2px rgba(34,217,138,.6)"></div>
+      <div class="tag" style="left:206px;top:12px"><i class="dot"></i>Typing <span>→</span> <b>Notes</b></div>
+    </div>
+  </div>
+  <div class="feat">
+    <div><h3>Your typing spot can't hide.</h3><p>A glowing caret with a soft pulse, so you find where the next word will land without hunting for a blinking line.</p></div>
+    <div class="demo" aria-hidden="true">
+      <div class="w" style="left:40px;top:40px;width:380px;height:130px"><div style="position:absolute;left:24px;top:38px;font-size:20px;color:#24312b">Send the proposal by Fri</div><div class="caret" style="left:233px;top:52px"></div></div>
+    </div>
+  </div>
+  <div class="feat">
+    <div><h3>Mic on? Your pointer says so.</h3><p>The moment any app starts listening, the pointer grows a microphone with a small red dot. Mic off, plain pointer. It never records or hears anything; it only notices that an app is using the mic.</p></div>
+    <div class="demo" aria-hidden="true">
+      <div class="w" style="left:40px;top:40px;width:380px;height:130px"><i class="l" style="left:24px;top:36px;width:200px"></i><i class="l" style="left:24px;top:56px;width:260px"></i></div>
+      <div class="ptr" style="left:230px;top:120px"><div class="halo"></div><div class="ring"></div><div class="mic" style="transform:translate(40px,-36px)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></div><svg class="arrow" viewBox="0 0 22 30"><path d="M2 2v22l5.6-5.2 3.7 8.2 3.6-1.6-3.7-8.1H19z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <h2>Two ways to install.</h2>
+  <div class="install">
+    <div class="box">
+      <h3>Download</h3>
+      <p>Open the disk image, drag Cursor Blip into Applications, then open it. It's signed and notarized by Apple, so there's no security warning.</p>
+      <a class="btn" href="https://github.com/stuinfla/cursor-blip/releases/latest/download/Cursor-Blip.dmg">Download Cursor-Blip.dmg</a>
+    </div>
+    <div class="box">
+      <h3>Terminal</h3>
+      <p>One line. It downloads the latest release, installs it and opens it.</p>
+      <div class="cmd"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/stuinfla/cursor-blip/main/install.sh | bash</code><button class="copy" id="copy">Copy</button></div>
+    </div>
+  </div>
+  <ul class="facts">
+    <li>Starts at login if you want it</li><li>Needs Accessibility permission, once</li><li>No account, no network, no tracking</li><li>MIT licensed</li>
+  </ul>
+  <dl>
+    <div><dt>Does it record my voice?</dt><dd>No. It can't hear anything. macOS tells it which apps are using the microphone, and that is all it uses.</dd></div>
+    <div><dt>Why Accessibility permission?</dt><dd>That's how a Mac app is allowed to learn which window has keyboard focus and where the caret is. Nothing leaves your Mac.</dd></div>
+    <div><dt>Is there a Windows version?</dt><dd>Not yet. Cursor Blip is built on Mac system features, so a PC version would be a separate app.</dd></div>
+    <div><dt>Can I change how it looks?</dt><dd>Yes. Four colour styles, four microphone designs, and a hotkey (Control-Option-F) that pulses rings around a lost pointer.</dd></div>
+  </dl>
+</section>
+
+<footer>
+  <span>Made by ISO Vision LLC. Open source under the MIT license.</span>
+  <span><a href="https://github.com/stuinfla/cursor-blip">Source on GitHub</a> · <a href="https://github.com/stuinfla/cursor-blip/issues">Report a problem</a></span>
+</footer>
+</div>
+
+<script src="desk.js"></script>
+<script>
+(function(){
+  var frame=document.getElementById("frame");
+  var d=Desk.mount(frame,{live:true});
+  var reduce=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var last=performance.now();
+  (function loop(n){var dt=Math.min(.05,(n-last)/1000);last=n;d.tick(dt);requestAnimationFrame(loop)})(last);
+  var W=Desk.WINS,base="Follow up with Maria about the pilot. ",dict="We kick off Monday, and I'll send the proposal by Friday.";
+  d.typed(base);d.snapPointer(640,560);
+  var token=0,manual=false,tog=document.getElementById("tog"),dictOn=false;
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function setDict(b){dictOn=b;d.dictating(b);tog.setAttribute("aria-pressed",b);tog.textContent=b?"Turn dictation off":"Turn dictation on"}
+  async function go(i,my){d.pointTo(W[i].click[0],W[i].click[1]);await sleep(900);if(my!==token)return false;d.click();d.activate(i);await sleep(1600);return my===token}
+  async function demo(){
+    var my=++token;
+    while(my===token){
+      for(var i of [0,1,2,3]){if(!await go(i,my))return}
+      if(!await go(4,my))return;
+      setDict(true);
+      for(var k=1;k<=dict.length;k++){if(my!==token)return;d.typed(base+dict.slice(0,k));await sleep(45)}
+      await sleep(1500);if(my!==token)return;setDict(false);await sleep(900);d.typed(base);
+    }
+  }
+  if(!reduce)setTimeout(demo,900);
+  frame.addEventListener("pointermove",function(e){token++;manual=true;var p=d.toLocal(e.clientX,e.clientY);d.pointTo(p.x,p.y)});
+  frame.addEventListener("pointerdown",function(e){var p=d.toLocal(e.clientX,e.clientY);d.pointTo(p.x,p.y);d.click();var i=d.winAt(p.x,p.y);if(i>=0)d.activate(i)});
+  frame.addEventListener("pointerleave",function(){manual=false;setTimeout(function(){if(!manual&&!reduce)demo()},1500)});
+  tog.addEventListener("click",function(){token++;if(!dictOn){d.activate(4);d.pointTo(W[4].click[0],W[4].click[1]);d.typed(base+dict)}else d.typed(base);setDict(!dictOn)});
+  document.getElementById("copy").addEventListener("click",function(){var b=this;navigator.clipboard.writeText(document.getElementById("cmd").textContent).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)})});
+})();
+</script>
+</body>
+</html>
