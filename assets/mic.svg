@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d"><title id="t">Cursor Blip turns your pointer into a microphone while an app is listening</title><desc id="d">The pointer becomes a pulsing microphone and the window tag says Dictating. When the mic stops it turns back and the dictated words appear.</desc><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9cfe6"/><stop offset=".5" stop-color="#cfd1ed"/><stop offset="1" stop-color="#e3cfe8"/></linearGradient>
+<filter id="glow" x="-8%" y="-12%" width="116%" height="124%"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#1d2b3a" flood-opacity=".28"/></filter>
+</defs><style>
+text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;fill:#c9f5df}
+.dim{fill:#7fa595}
+.ttl{font-size:12px;fill:#8fa89d;text-anchor:middle}
+.cap{font-size:19px;font-weight:600;fill:#1d2b3a;text-anchor:middle}
+.tg{font-size:12.5px;font-weight:600;fill:#fff}
+@keyframes bl{0%,49%{opacity:1}50%,100%{opacity:0}}
+.bl{animation:bl 1.05s infinite}
+
+.arrow{animation:arrow 14s infinite}
+@keyframes arrow{0%,11%{opacity:1}13%,57%{opacity:0}59%,100%{opacity:1}}
+.micg{opacity:0;animation:micg 14s infinite}
+@keyframes micg{0%,11%{opacity:0;transform:scale(.5)}13%{opacity:1;transform:scale(1.1)}14.5%,57%{opacity:1;transform:scale(1)}59%,100%{opacity:0;transform:scale(.5)}}
+.p{transform:translate(470px,150px);animation:ptr 14s infinite ease-in-out}
+@keyframes ptr{0%,11%{transform:translate(470px,150px)}30%{transform:translate(540px,172px)}45%{transform:translate(440px,158px)}58%{transform:translate(480px,162px)}100%{transform:translate(470px,150px)}}
+.t1{animation:t1 14s infinite}.t2{opacity:0;animation:t2 14s infinite}
+@keyframes t1{0%,11%{opacity:1}12.5%,57.5%{opacity:0}59%,100%{opacity:1}}
+@keyframes t2{0%,12%{opacity:0}13.5%,57%{opacity:1}58.5%,100%{opacity:0}}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.4s infinite ease-out}
+.ring.b{animation-delay:.7s}
+@keyframes ring{0%{transform:scale(.75);opacity:.8}100%{transform:scale(2.1);opacity:0}}
+.bar{transform-box:fill-box;transform-origin:center bottom;animation:bar .55s infinite alternate ease-in-out}
+@keyframes bar{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.rec{animation:recd 1s infinite alternate}
+@keyframes recd{from{opacity:1}to{opacity:.35}}
+.c1{animation:c1 14s infinite}.c2{opacity:0;animation:c2 14s infinite}.c3{opacity:0;animation:c3 14s infinite}
+@keyframes c1{0%,10%{opacity:1}12%,100%{opacity:0}}
+@keyframes c2{0%,12%{opacity:0}14%,56%{opacity:1}58%,100%{opacity:0}}
+@keyframes c3{0%,58%{opacity:0}60%,98%{opacity:1}100%{opacity:0}}
+.rv{transform-box:fill-box;transform-origin:right center}
+.rv1{animation:rv1 14s infinite steps(47,end)}
+.rv2{animation:rv2 14s infinite steps(32,end)}
+@keyframes rv1{0%,60%{transform:scaleX(1)}76%,100%{transform:scaleX(0)}}
+@keyframes rv2{0%,77%{transform:scaleX(1)}88%,100%{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.rv{transform:scaleX(0)}}
+</style><rect width="960" height="400" rx="22" fill="url(#bg)"/><g filter="url(#sh)"><rect x="110" y="60" width="740" height="270" rx="12" fill="#17211c"/></g><path d="M110,72 a12,12 0 0 1 12,-12 h716 a12,12 0 0 1 12,12 v16 h-740 z" fill="#24332c"/><circle cx="128" cy="74" r="5.5" fill="#ff5f57"/><circle cx="146" cy="74" r="5.5" fill="#febc2e"/><circle cx="164" cy="74" r="5.5" fill="#28c840"/><text class="ttl" x="480.0" y="78">infra</text><text class="m" x="128" y="122" xml:space="preserve">&gt; bump the staging cluster to 4 nodes</text><text class="m dim" x="128" y="148" xml:space="preserve">● Planning terraform changes</text><text class="m dim" x="128" y="170" xml:space="preserve">● Waiting for your approval</text><text class="m" x="128" y="210" xml:space="preserve">&gt;</text><text class="m" x="146" y="210">Also keep a spare node for the payment service,</text><text class="m" x="146" y="234">and alert me if the apply fails.</text><rect class="rv rv1" x="144" y="194" width="410" height="22" fill="#17211c"/><rect class="rv rv2" x="144" y="218" width="290" height="22" fill="#17211c"/><g class="t1" style=""><rect x="128" y="49" width="147" height="22" rx="11" fill="#0f1b16"/><circle cx="141" cy="60" r="4.5" fill="#3b82f6"/><text class="tg" x="152" y="64.3">Typing → Terminal</text></g><g class="t2" style=""><rect x="128" y="49" width="168" height="22" rx="11" fill="#0f1b16"/><circle cx="141" cy="60" r="4.5" fill="#ef4444"/><text class="tg" x="152" y="64.3">Dictating → Terminal</text></g><g class="p"><g class="arrow"><circle cx="5" cy="8" r="21" fill="rgba(59,130,246,.16)" stroke="rgba(59,130,246,.5)" stroke-width="1.5"/><polygon points="0,0 0,27 7,21 12,32 17,30 12,19 21,19" fill="#3b82f6" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="micg"><circle class="ring" cx="14" cy="18" r="24" fill="none" stroke="#3b82f6" stroke-width="3"/><circle class="ring b" cx="14" cy="18" r="24" fill="none" stroke="#3b82f6" stroke-width="3"/><g transform="translate(14,18)"><circle r="24" fill="#2563eb" stroke="#fff" stroke-width="2.5"/><rect x="-4.5" y="-12" width="9" height="15" rx="4.5" fill="#fff"/><path d="M-9,-1 a9,9 0 0 0 18,0 M0,8 v5 M-4.5,13 h9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="17" cy="-17" r="6.5" fill="#ef4444" stroke="#fff" stroke-width="2" class="rec"/></g><g transform="translate(0,6)"><rect class="bar" x="52" y="2" width="5" height="16" rx="2.5" fill="#2563eb" style="animation-delay:0.00s"/><rect class="bar" x="61" y="2" width="5" height="22" rx="2.5" fill="#2563eb" style="animation-delay:0.11s"/><rect class="bar" x="70" y="2" width="5" height="16" rx="2.5" fill="#2563eb" style="animation-delay:0.22s"/><rect class="bar" x="79" y="2" width="5" height="22" rx="2.5" fill="#2563eb" style="animation-delay:0.33s"/><rect class="bar" x="88" y="2" width="5" height="16" rx="2.5" fill="#2563eb" style="animation-delay:0.44s"/></g></g></g><text class="cap c1" x="480" y="372">Not listening. Your pointer looks normal.</text><text class="cap c2" x="480" y="372">Any app listening? Your pointer becomes a microphone.</text><text class="cap c3" x="480" y="372">You stop. It switches back, and your words land where you were typing.</text></svg>
