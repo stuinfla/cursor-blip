@@ -88,6 +88,8 @@ class HaloView: NSView {
         let c = CGPoint(x: bounds.midX, y: bounds.midY)
         let r = radius * scale
 
+        let boost: CGFloat = rippleElapsed.map { CGFloat(max(0, 1 - $0 / 0.4)) } ?? 0
+
         if showHalo {
             var hr = r
             if let p = breathePhase { hr = r * (1 + 0.04 * CGFloat(sin(p * 3.2))) }
@@ -104,10 +106,10 @@ class HaloView: NSView {
             let rr = hr * 0.86
             let ringRect = CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr)
             ctx.saveGState()
-            ctx.setShadow(offset: .zero, blur: 10, color: color.withAlphaComponent(0.8).cgColor)
+            ctx.setShadow(offset: .zero, blur: 10 + 6 * boost, color: color.withAlphaComponent(0.8).cgColor)
             let ring = NSBezierPath(ovalIn: ringRect)
             color.withAlphaComponent(0.95).setStroke()
-            ring.lineWidth = 2.2
+            ring.lineWidth = 2.2 + 3.4 * boost      // a click just makes the ring bolder for a moment
             ring.stroke()
             ctx.restoreGState()
             let hair = NSBezierPath(ovalIn: ringRect.insetBy(dx: 2.2, dy: 2.2))
@@ -129,16 +131,6 @@ class HaloView: NSView {
                     p.stroke()
                 }
             }
-        }
-
-        if let e = rippleElapsed {
-            let ph = min(e / 0.45, 1)
-            let rr = r * CGFloat(2.1 - 1.2 * ph)
-            let a = CGFloat(1 - ph)
-            let p = NSBezierPath(ovalIn: CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr))
-            color.withAlphaComponent(0.8 * a).setStroke()
-            p.lineWidth = 1.5 + 3 * a
-            p.stroke()
         }
 
         if dictating {
@@ -164,22 +156,15 @@ class HaloView: NSView {
         }
     }
 
+    /// Kept quiet on purpose: the microphone itself says "you're dictating", no extra rings around it.
     private func listeningRings(_ c: CGPoint, _ base: CGFloat, count: Int = 2, width: CGFloat = 2) {
-        for i in 0..<count {
-            let ph = (dictPhase * 0.8 + Double(i) / Double(count)).truncatingRemainder(dividingBy: 1)
-            let rr = base * CGFloat(1.0 + 1.1 * ph)
-            let p = NSBezierPath(ovalIn: CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr))
-            color.withAlphaComponent(0.7 * CGFloat(1 - ph)).setStroke()
-            p.lineWidth = width
-            p.stroke()
-        }
     }
 
     private func recordDot(_ c: CGPoint, _ br: CGFloat) {
-        let d = br * 0.36
+        let d = br * 0.26
         let dot = NSBezierPath(ovalIn: CGRect(x: c.x + br * 0.66, y: c.y - br * 0.66 - d, width: d, height: d))
         NSColor(white: 0.1, alpha: 0.9).setStroke()
-        dot.lineWidth = 2.6
+        dot.lineWidth = 1.8
         dot.stroke()
         NSColor.systemRed.setFill()
         dot.fill()
@@ -198,9 +183,9 @@ class HaloView: NSView {
             g.draw(in: disc, angle: -90)
         }
         ctx.saveGState()
-        ctx.setShadow(offset: .zero, blur: 9, color: color.withAlphaComponent(0.85).cgColor)
+        ctx.setShadow(offset: .zero, blur: 4, color: color.withAlphaComponent(0.6).cgColor)
         color.setStroke()
-        disc.lineWidth = 2.4
+        disc.lineWidth = 1.8
         disc.stroke()
         ctx.restoreGState()
     }
@@ -311,12 +296,12 @@ class HaloView: NSView {
     /// A small mic inside a ring of travelling sound ripples.
     private func drawWavesMic(_ ctx: CGContext, at c: CGPoint, r: CGFloat) {
         let br = max(r * 0.5, 20)
-        for i in 0..<3 {
-            let ph = (dictPhase * 0.7 + Double(i) / 3).truncatingRemainder(dividingBy: 1)
-            let rr = br * CGFloat(1.1 + 1.5 * ph)
+        do {   // one soft, slow ring, nothing more
+            let ph = (dictPhase * 0.45).truncatingRemainder(dividingBy: 1)
+            let rr = br * CGFloat(1.05 + 0.6 * ph)
             let p = NSBezierPath(ovalIn: CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr))
-            color.withAlphaComponent(0.75 * CGFloat(1 - ph)).setStroke()
-            p.lineWidth = 3.2 * CGFloat(1 - ph) + 0.8
+            color.withAlphaComponent(0.35 * CGFloat(1 - ph)).setStroke()
+            p.lineWidth = 1.4
             p.stroke()
         }
         glassDisc(ctx, c, br)

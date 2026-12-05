@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="desk.css">
+<style>
+html,body{margin:0}
+body{width:1200px;height:630px;background:#f2f5f1;position:relative;overflow:hidden;font-family:"Instrument Sans",sans-serif;color:#12201a}
+.l{position:absolute;left:64px;top:70px;width:470px}
+.brand{display:flex;align-items:center;gap:12px;font:800 26px "Bricolage Grotesque";letter-spacing:-.01em}
+.brand i{width:30px;height:30px;border-radius:50%;border:3.5px solid #22d98a;box-shadow:0 0 0 7px rgba(34,217,138,.22)}
+h1{font:800 76px/0.98 "Bricolage Grotesque";letter-spacing:-.04em;margin:58px 0 0}
+.sub{position:absolute;left:64px;bottom:62px;font-size:25px;font-weight:600;color:#33433b;display:flex;gap:14px;align-items:center}
+.sub b{background:#22d98a;color:#12201a;border-radius:12px;padding:9px 18px}
+#frame{position:absolute;left:590px;top:60px;width:760px;box-shadow:0 40px 70px -30px rgba(40,50,110,.5);border-radius:24px}
+</style></head>
+<body>
+<div class="l"><div class="brand"><i></i>Cursor Blip</div><h1>Know where your words are going.</h1></div>
+<div class="sub"><b>Free for Mac</b><span>Open source</span></div>
+<div class="desk-frame" id="frame"></div>
+<script src="desk.js"></script>
+<script>
+var d=Desk.mount(document.getElementById("frame"),{});
+d.typed("Follow up with Maria about the pilot. We kick off Monday, and I'll send the proposal by Friday.");
+d.activate(4);d.dictating(true);d.snapPointer(520,410);
+d.state.rect={x:290,y:158,w:430,h:340};
+for(var i=0;i<20;i++)d.tick(1/30);
+document.fonts.ready.then(function(){d.tick(1/30);document.body.dataset.ready=1});
+</script></body></html>

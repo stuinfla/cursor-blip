@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="desk.css">
+<style>
+html,body{margin:0}
+body{width:1280px;height:720px;background:#f2f5f1;position:relative;overflow:hidden;font-family:"Instrument Sans",sans-serif;color:#12201a}
+.brand{position:absolute;left:52px;top:44px;display:flex;align-items:center;gap:12px;font:800 24px "Bricolage Grotesque";letter-spacing:-.01em}
+.brand i{width:28px;height:28px;border-radius:50%;border:3.5px solid #22d98a;box-shadow:0 0 0 6px rgba(34,217,138,.22)}
+#frame{position:absolute;left:340px;top:54px;width:900px;box-shadow:0 40px 70px -30px rgba(40,50,110,.5)}
+.cap{position:absolute;left:52px;width:262px;top:210px;opacity:0}
+.cap h1{font:800 44px/1.02 "Bricolage Grotesque";letter-spacing:-.035em;margin:0}
+.cap p{font-size:20px;line-height:1.35;color:#33433b;margin:18px 0 0}
+.chip{position:absolute;z-index:1000;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 16px;font-size:19px;font-weight:600;box-shadow:0 12px 24px -10px rgba(30,40,80,.45);opacity:0;white-space:nowrap}
+.chip small{display:block;font-size:12px;font-weight:600;color:#ff4b4b;margin-bottom:2px}
+#end{position:absolute;inset:0;background:#f2f5f1;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:2000}
+#end .big{display:flex;align-items:center;gap:22px;font:800 96px "Bricolage Grotesque";letter-spacing:-.04em}
+#end .big i{width:84px;height:84px;border-radius:50%;border:9px solid #22d98a;box-shadow:0 0 0 18px rgba(34,217,138,.22)}
+#end .s{font-size:30px;font-weight:600;color:#33433b}
+#end .u{margin-top:10px;background:#22d98a;border-radius:18px;padding:16px 32px;font-size:34px;font-weight:600}
+</style></head>
+<body>
+<div class="brand"><i></i>Cursor Blip</div>
+<div class="desk-frame" id="frame"></div>
+<div class="cap" id="cA"><h1>Six windows open. Which one are you talking to?</h1></div>
+<div class="cap" id="cB"><h1>Is dictation even on?</h1><p>Nothing's worse than explaining your best idea to a mic that was off.</p></div>
+<div class="cap" id="cC"><h1>The window you're typing in glows.</h1><p>And your caret can't hide.</p></div>
+<div class="cap" id="cD"><h1>Any app listening? Your pointer becomes a mic.</h1></div>
+<div class="cap" id="cE"><h1>Never talk to the wrong window again.</h1></div>
+<div class="chip" id="k1" style="left:420px;top:560px"><small>speaking…</small>So the whole pipeline is…</div>
+<div class="chip" id="k2" style="left:520px;top:520px"><small>speaking…</small>Ship it by Friday</div>
+<div class="chip" id="k3" style="left:600px;top:470px"><small>speaking…</small>Here's the real idea</div>
+<div id="end"><div class="big"><i></i>Cursor Blip</div><div class="s">Free for Mac. Open source.</div><div class="u">stuinfla.github.io/cursor-blip</div></div>
+<script src="desk.js"></script>
+<script>
+var d=Desk.mount(document.getElementById("frame"),{});
+var W=Desk.WINS,base="Follow up with Maria about the pilot. ",dict="We kick off Monday, and I'll send the proposal by Friday.";
+d.typed(base);d.snapPointer(430,330);d.show(0);d.state.p.x=430;
+var DT=1/30;
+function clamp(x){return Math.max(0,Math.min(1,x))}
+function win(t,a,b,f){return clamp((t-a)/f)*(1-clamp((t-b)/f))}   // fade in at a, out at b
+var ev=[
+ [0.2,function(){d.pointTo(W[0].click[0],W[0].click[1])}],[1.2,function(){d.click();d.activate(0)}],
+ [1.5,function(){d.pointTo(W[1].click[0],W[1].click[1])}],[2.4,function(){d.click();d.activate(1)}],
+ [2.7,function(){d.pointTo(W[2].click[0],W[2].click[1])}],[3.5,function(){d.click();d.activate(2)}],
+ [3.8,function(){d.pointTo(W[3].click[0],W[3].click[1])}],[4.6,function(){d.click();d.activate(3)}],
+ [5.2,function(){d.pointTo(W[4].click[0],W[4].click[1])}],[6.0,function(){d.click();d.activate(4)}],
+ [8.0,function(){d.pointTo(520,330)}],[10.4,function(){d.pointTo(600,420)}],
+ [11.9,function(){d.pointTo(W[4].click[0],W[4].click[1]);d.show(0.001)}],
+ [12.1,function(){d.click();d.activate(4)}],
+ [14.2,function(){d.pointTo(W[1].click[0],W[1].click[1])}],[14.9,function(){d.click();d.activate(1)}],
+ [15.6,function(){d.pointTo(W[2].click[0],W[2].click[1])}],[16.3,function(){d.click();d.activate(2)}],
+ [16.9,function(){d.pointTo(560,380)}],[17.2,function(){d.click();d.activate(4)}],
+ [17.9,function(){d.dictating(true)}],
+ [24.2,function(){d.dictating(false)}]
+];
+var ei=0;
+window.step=function(t){
+  while(ei<ev.length&&ev[ei][0]<=t){ev[ei][1]();ei++}
+  // outline/halo appear with scene C
+  d.show(t<12?0:clamp((t-12)/0.7));
+  // typing during dictation
+  var n=clamp((t-18.3)/(23.2-18.3));
+  d.typed(base+dict.slice(0,Math.round(dict.length*n)));
+  d.tick(DT);
+  var C=function(id,a,b){var e=document.getElementById(id),o=win(t,a,b,0.35);e.style.opacity=o;e.style.transform="translateY("+((1-o)*12)+"px)"};
+  C("cA",0.1,4.9);C("cB",5.1,11.9);C("cC",12.1,17.4);C("cD",17.6,22.4);C("cE",22.6,25.4);
+  [["k1",6.3],["k2",7.4],["k3",8.5]].forEach(function(k){
+    var e=document.getElementById(k[0]),u=clamp((t-k[1])/3.2);
+    e.style.opacity=u>0?Math.min(1,u*8)*(1-clamp((u-.55)/.45)):0;
+    e.style.transform="translateY("+(-u*70)+"px)"});
+  document.getElementById("end").style.opacity=clamp((t-25.4)/0.5);
+};
+document.fonts.ready.then(function(){document.body.dataset.ready=1});
+</script></body></html>
