@@ -198,6 +198,7 @@ struct MicPreview: NSViewRepresentable {
         let v = MicPreviewView()
         v.dictating = true
         v.showHalo = false
+        v.micOffset = false
         v.radius = 36
         v.scale = 1
         return v
@@ -253,9 +254,11 @@ struct SettingsView: View {
     @StateObject private var live = SettingsLive()
     private let tick = Timer.publish(every: 0.8, on: .main, in: .common).autoconnect()
 
-    private var customColor: Binding<Color> {
-        Binding(get: { Color(nsColor: s.color) },
-                set: { s.colorHex = NSColor($0).hexString; s.rainbow = false })
+    private var saturationBinding: Binding<Double> {
+        Binding(get: { s.saturation }, set: { s.saturation = $0; s.rainbow = false })
+    }
+    private var brightnessBinding: Binding<Double> {
+        Binding(get: { s.brightness }, set: { s.brightness = $0; s.rainbow = false })
     }
     private var hueBinding: Binding<Double> {
         Binding(get: { s.hue }, set: { s.hue = $0; s.rainbow = false })
@@ -288,7 +291,8 @@ struct SettingsView: View {
                 Card("Style") {
                     HStack(spacing: 10) {
                         ForEach(stylePresets) { p in
-                            StyleCard(p: p, selected: s.styleIndex == p.id) { s.apply(style: p) }
+                            StyleCard(p: p, selected: s.styleIndex == p.id && s.rainbow == p.rainbow
+                                        && (p.rainbow || s.colorHex.uppercased() == p.colorHex)) { s.apply(style: p) }
                         }
                     }
                     Text("A style sets color, pointer, glow and outline together. Fine-tune anything below.")
@@ -324,9 +328,18 @@ struct SettingsView: View {
                             .help(p.name)
                         }
                         Spacer(minLength: 4)
-                        ColorPicker("", selection: customColor).labelsHidden()
+                        Circle()
+                            .fill(Color(nsColor: s.color))
+                            .frame(width: 24, height: 24)
+                            .overlay(Circle().stroke(Color.white.opacity(0.6), lineWidth: 1))
+                            .opacity(s.rainbow ? 0.35 : 1)
                     }
-                    HueSlider(hue: hueBinding)
+                    HStack(spacing: 12) {
+                        Text("Hue").font(.system(size: 13)).frame(width: 84, alignment: .leading)
+                        HueSlider(hue: hueBinding)
+                    }
+                    SliderRow(title: "Richness", value: saturationBinding, range: 0.3...1)
+                    SliderRow(title: "Brightness", value: brightnessBinding, range: 0.5...1)
                     SwitchRow(title: "Slowly cycle through all colors", isOn: $s.rainbow)
                 }
 

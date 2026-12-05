@@ -2,7 +2,7 @@ import SwiftUI
 import Carbon
 import ServiceManagement
 
-let appVersion = "1.3.2"
+let appVersion = "1.3.3"
 let settingsChanged = Notification.Name("CursorBlipSettingsChanged")
 
 // MARK: - Colors
@@ -273,7 +273,28 @@ final class Settings: ObservableObject {
     /// Hue 0...1 of the current colour; setting it picks a fully saturated colour of that hue.
     var hue: Double {
         get { Double((color.usingColorSpace(.sRGB) ?? color).hueComponent) }
-        set { colorHex = NSColor(hue: CGFloat(newValue), saturation: 1, brightness: 0.95, alpha: 1).hexString }
+        set {
+            colorHex = NSColor(hue: CGFloat(newValue), saturation: CGFloat(max(saturation, 0.3)),
+                               brightness: CGFloat(max(brightness, 0.5)), alpha: 1).hexString
+        }
+    }
+
+    /// How rich (vs. pale) the colour is, 0...1.
+    var saturation: Double {
+        get { Double((color.usingColorSpace(.sRGB) ?? color).saturationComponent) }
+        set {
+            colorHex = NSColor(hue: CGFloat(hue), saturation: CGFloat(newValue),
+                               brightness: CGFloat(max(brightness, 0.5)), alpha: 1).hexString
+        }
+    }
+
+    /// How bright the colour is, 0...1.
+    var brightness: Double {
+        get { Double((color.usingColorSpace(.sRGB) ?? color).brightnessComponent) }
+        set {
+            colorHex = NSColor(hue: CGFloat(hue), saturation: CGFloat(max(saturation, 0.3)),
+                               brightness: CGFloat(newValue), alpha: 1).hexString
+        }
     }
 
     func apply(style p: StylePreset) {

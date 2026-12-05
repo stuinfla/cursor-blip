@@ -16,7 +16,8 @@ enum Windows {
             w.title = "Cursor Blip Settings"
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden
-            w.isMovableByWindowBackground = true
+            // Not movable by its background: dragging a slider must move the slider, not the window.
+            w.isMovableByWindowBackground = false
             w.isReleasedWhenClosed = false
             w.center()
             settingsWindow = w
