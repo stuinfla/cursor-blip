@@ -72,6 +72,8 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(3rem,8.4vw,6.6rem);l
 .btn.line{border-color:var(--steel);color:var(--cream)}
 .btn.line:hover{border-color:var(--gold);transform:translateY(-2px)}
 .facts{margin:0;font-size:.9rem;color:var(--muted)}
+.nomac{color:var(--gold-light);max-width:30em}
+.nomac[hidden]{display:none}
 
 /* video */
 .stage{margin:40px 0 0;position:relative;border:1px solid rgba(201,162,39,.4);background:#000;padding:10px}
@@ -160,11 +162,12 @@ footer a:hover{color:var(--cream)}
             <a class="btn line" href="https://github.com/stuinfla/cursor-blip" data-cta="github">View the code on GitHub</a>
           </div>
           <p class="facts">Free and open source. macOS 13 or later, Apple silicon and Intel. 1.2 MB.</p>
+          <p class="facts nomac" id="nomac" hidden>You&rsquo;re not on a Mac, so you can&rsquo;t run Cursor Blip here. Watch the video, and send this page to a Mac user or open it on your Mac.</p>
         </div>
       </div>
       <figure class="stage">
-        <video controls playsinline preload="metadata" poster="poster.jpg" src="cursor-blip.mp4" aria-label="A 30-second video showing Cursor Blip across three open coding sessions"></video>
-        <figcaption>30 seconds: three coding sessions, one keyboard</figcaption>
+        <video controls playsinline preload="metadata" poster="poster.jpg" src="cursor-blip.mp4" aria-label="A 47-second video: the wrong-window mistake, the mic that was never on, and how Cursor Blip fixes both"></video>
+        <figcaption>47 seconds: the mistake, then the fix</figcaption>
       </figure>
     </div>
 
@@ -174,7 +177,7 @@ footer a:hover{color:var(--cream)}
         <div>
           <h2 id="why">Why I built it</h2>
           <p>I work with many AI coding agents at the same time: a few terminals, a couple of editors, sessions running in parallel on different projects. Every window looks nearly the same.</p>
-          <p>When I start dictating a long idea, two things go wrong. I lose track of which window has my keyboard, so my words land in the wrong session. Or I forget to turn dictation on, talk for two minutes through my best idea of the day, and find out nothing was captured.</p>
+          <p>When I start dictating a long idea, two things go wrong. I lose track of which window has my keyboard, so my words land in the wrong session. Or I forget to turn dictation on, talk for three minutes through my best idea of the day, and find out nothing was captured.</p>
           <p>Cursor Blip answers both questions where my eyes already are, at the pointer and the caret. No menu to open and no window to check.</p>
         </div>
       </div>
@@ -255,6 +258,11 @@ footer a:hover{color:var(--cream)}
   </footer>
 </div>
 <script>
+(function(){
+  var ua=navigator.userAgent||'',pf=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+  var mac=/Mac/i.test(pf)&&!/iPhone|iPad|iPod/i.test(ua)&&!(navigator.maxTouchPoints>1&&/Mac/i.test(pf)&&/Mobile/i.test(ua));
+  var n=document.getElementById('nomac');if(n&&!mac)n.hidden=false;
+})();
 (function(){
   var b=document.getElementById('copy'),c=document.getElementById('cmd');
   if(!b||!c)return;
