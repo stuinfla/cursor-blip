@@ -10,7 +10,7 @@ Cursor Blip is a free, open-source Mac app for people who run **a lot of AI codi
 agents working in parallel). Every window looks nearly the same, so it's easy to lose track of where your words are going. Cursor Blip makes it obvious:
 the window with your keyboard glows, your text cursor pulses, and your pointer turns into a microphone whenever an app is listening.
 
-**[Watch the 47-second video and see the page](https://stuinfla.github.io/cursor-blip/)** ·
+**[Watch the 47-second video and see the page](https://isovision.ai/cursor-blip)** ·
 **[Download for Mac](https://github.com/stuinfla/cursor-blip/releases/latest/download/Cursor-Blip.dmg)** ·
 [Install in one line](#install)
 
