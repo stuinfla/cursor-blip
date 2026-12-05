@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cursor Blip: a free Mac app that shows where your words are going</title>
+<meta name="description" content="Cursor Blip is a free, open-source Mac app for people who run many AI coding sessions at once. It outlines the window that has your keyboard and turns your pointer into a microphone whenever dictation is live.">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://stuinfla.github.io/cursor-blip/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ISO Vision AI">
+<meta property="og:title" content="Cursor Blip: know where your words are going">
+<meta property="og:description" content="A free Mac app for people running many AI coding sessions. See which window has your keyboard and whether your mic is live.">
+<meta property="og:url" content="https://stuinfla.github.io/cursor-blip/">
+<meta property="og:image" content="https://stuinfla.github.io/cursor-blip/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@sikerr">
+<meta name="twitter:title" content="Cursor Blip: know where your words are going">
+<meta name="twitter:description" content="A free Mac app for people running many AI coding sessions. See which window has your keyboard and whether your mic is live.">
+<meta name="twitter:image" content="https://stuinfla.github.io/cursor-blip/og.png">
+<link rel="preload" href="fonts/cormorant-garamond-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dm-sans-v2.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cursor Blip","applicationCategory":"DeveloperApplication","operatingSystem":"macOS 13 or later","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/stuinfla/cursor-blip/releases/latest/download/Cursor-Blip.dmg","author":{"@type":"Organization","name":"ISO Vision AI","url":"https://isovision.ai/"}}
+</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/cormorant-garamond-v1.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/cormorant-garamond-italic-v1.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/dm-sans-v2.woff2) format('woff2')}
+@font-face{font-family:'DM Sans Fallback';src:local('Arial');size-adjust:104%}
+:root{
+  --ink:#0a0a0a;--charcoal:#141414;--graphite:#2a2a2a;--steel:#404040;
+  --gold:#c9a227;--gold-light:#e3c565;--cream:#f5f2ed;--muted:#8a8a8a;--emerald:#2dd4bf;
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans','DM Sans Fallback',system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--cream);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 78% -8%,rgba(201,162,39,.10),transparent 70%),radial-gradient(700px 500px at 0% 40%,rgba(45,212,191,.05),transparent 70%)}
+a{color:inherit}
+.wrap{position:relative;max-width:1120px;margin:0 auto;padding:0 28px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--gold);color:var(--ink);padding:10px 16px;z-index:9}
+.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 0}
+.mark{font-family:var(--serif);font-weight:600;font-size:1.45rem;letter-spacing:.01em;text-decoration:none}
+.mark b{color:var(--gold);font-weight:600}
+.bar nav{display:flex;align-items:center;gap:26px;font-size:.92rem}
+.bar nav a{color:var(--muted);text-decoration:none;transition:color .25s}
+.bar nav a:hover{color:var(--cream)}
+.bar nav a.call{color:var(--ink);background:var(--gold);padding:10px 20px;font-weight:600}
+.bar nav a.call:hover{background:var(--gold-light)}
+
+/* hero */
+.hero{padding:64px 0 40px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(3rem,8.4vw,6.6rem);line-height:.95;letter-spacing:-.015em;margin:0;max-width:13.5ch}
+.hero-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:56px;align-items:end;margin-top:34px}
+.lede{font-size:1.18rem;color:#d9d5cd;max-width:34em;margin:0}
+.lede em{font-family:var(--serif);font-style:italic;font-size:1.28em;color:var(--gold-light)}
+.dl{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;font:600 .88rem var(--sans);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:1px solid transparent;transition:background .25s,border-color .25s,transform .25s var(--ease)}
+.btn svg{width:17px;height:17px}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.gold:hover{background:var(--gold-light);transform:translateY(-2px)}
+.btn.line{border-color:var(--steel);color:var(--cream)}
+.btn.line:hover{border-color:var(--gold);transform:translateY(-2px)}
+.facts{margin:0;font-size:.9rem;color:var(--muted)}
+.nomac{color:var(--gold-light);max-width:30em}
+.nomac[hidden]{display:none}
+
+/* video */
+.stage{margin:40px 0 0;position:relative;border:1px solid rgba(201,162,39,.4);background:#000;padding:10px}
+.stage video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.stage figcaption{position:absolute;left:24px;bottom:-14px;background:var(--ink);padding:2px 12px;font-size:.82rem;color:var(--gold-light)}
+
+/* sections */
+section{padding:96px 0 0}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(2.1rem,4.6vw,3.3rem);line-height:1.05;margin:0 0 28px;letter-spacing:-.005em}
+.why{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:64px}
+.why p{margin:0 0 1.15em;max-width:36em}
+.pull{font-family:var(--serif);font-size:clamp(1.7rem,3vw,2.3rem);line-height:1.18;color:var(--cream);border-left:2px solid var(--gold);padding-left:24px;margin:0;align-self:start}
+.does{list-style:none;margin:0;padding:0;border-top:1px solid var(--graphite)}
+.does li{display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1fr);gap:40px;padding:26px 0;border-bottom:1px solid var(--graphite)}
+.does h3{font-family:var(--serif);font-weight:600;font-size:1.65rem;margin:0;line-height:1.1}
+.does p{margin:0;color:#cfcac1;max-width:34em}
+
+.install{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.opt{background:var(--charcoal);border:1px solid var(--graphite);padding:30px;min-width:0}
+.opt h3{font-family:var(--serif);font-weight:600;font-size:1.6rem;margin:0 0 6px}
+.opt p{margin:0 0 18px;color:#cfcac1}
+.opt ol{margin:0 0 20px;padding-left:1.2em;color:#cfcac1}
+.cmd{display:flex;align-items:stretch;border:1px solid var(--steel);background:#050505}
+.cmd code{flex:1;min-width:0;padding:14px 16px;font:.78rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--emerald);white-space:normal;overflow-wrap:anywhere}
+.cmd button{border:0;border-left:1px solid var(--steel);background:var(--graphite);color:var(--cream);font:600 .8rem var(--sans);padding:0 18px;cursor:pointer;transition:background .2s}
+.cmd button:hover{background:var(--steel)}
+.note{margin:22px 0 0;padding:16px 20px;border-left:2px solid var(--gold);background:rgba(201,162,39,.07);font-size:.95rem;color:#d9d5cd;max-width:60em}
+
+/* builders section */
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.tool{display:flex;flex-direction:column;gap:8px;padding:26px;border:1px solid var(--graphite);text-decoration:none;transition:border-color .25s,transform .25s var(--ease),background .25s;background:var(--charcoal)}
+.tool:hover{border-color:var(--gold);transform:translateY(-3px);background:#181510}
+.tool h3{font-family:var(--serif);font-weight:600;font-size:1.5rem;margin:0}
+.tool p{margin:0;color:#cfcac1;font-size:.96rem;flex:1}
+.tool span{color:var(--gold-light);font-size:.9rem;font-weight:600}
+.more{margin:26px 0 0}
+.more a{color:var(--gold-light);text-underline-offset:4px}
+
+/* cta + footer */
+.cta{margin:96px 0 0;border:1px solid rgba(201,162,39,.45);background:linear-gradient(135deg,rgba(15,23,42,.9),rgba(20,18,12,.96));padding:34px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.cta h2{font-size:clamp(1.6rem,3vw,2.1rem);margin:0 0 8px}
+.cta p{margin:0;color:#cbd5e1;max-width:34em;font-size:.98rem}
+.cta .btns a.back{border:1px solid rgba(56,189,248,.5);color:#7dd3fc;background:rgba(56,189,248,.12);padding:16px 22px;font:600 .88rem var(--sans);text-decoration:none}
+.cta .btns a.back:hover{background:rgba(56,189,248,.2)}
+footer{padding:40px 0 56px;color:var(--muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{text-decoration:none}
+footer a:hover{color:var(--cream)}
+
+@media (max-width:900px){
+  .hero-row,.why,.install,.tools{grid-template-columns:minmax(0,1fr)}
+  .hero-row{gap:28px}.why{gap:36px}
+  .does li{grid-template-columns:minmax(0,1fr);gap:8px}
+  .bar nav a:not(.call){display:none}
+}
+@media (max-width:560px){
+  body{font-size:16px}.wrap{padding:0 20px}
+  section{padding-top:72px}
+  .stage{padding:6px}.opt{padding:22px}.cta{padding:24px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="bar">
+    <a class="mark" href="https://isovision.ai/" aria-label="ISO Vision AI home">ISO Vision <b>AI</b></a>
+    <nav aria-label="Main">
+      <a href="https://isovision.ai/#playbooks">For AI experts &amp; builders</a>
+      <a href="https://isovision.ai/">isovision.ai</a>
+      <a class="call" href="https://tidycal.com/stuartkerr" target="_blank" rel="noopener">Book a call</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="hero">
+      <h1>Know where your words are going.</h1>
+      <div class="hero-row">
+        <p class="lede">Cursor Blip is a free Mac app for people who run a lot of AI coding sessions at once. It outlines the window that has your keyboard, marks your caret, and turns your pointer into a <em>microphone</em> whenever an app is listening.</p>
+        <div class="dl">
+          <div class="btns">
+            <a class="btn gold" id="dmg" href="https://github.com/stuinfla/cursor-blip/releases/latest/download/Cursor-Blip.dmg" data-cta="download-dmg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+              Download for Mac
+            </a>
+            <a class="btn line" href="https://github.com/stuinfla/cursor-blip" data-cta="github">View the code on GitHub</a>
+          </div>
+          <p class="facts">Free and open source. macOS 13 or later, Apple silicon and Intel. 1.2 MB.</p>
+          <p class="facts nomac" id="nomac" hidden>You&rsquo;re not on a Mac, so you can&rsquo;t run Cursor Blip here. Watch the video, and send this page to a Mac user or open it on your Mac.</p>
+        </div>
+      </div>
+      <figure class="stage">
+        <video controls playsinline preload="metadata" poster="poster.jpg" src="cursor-blip.mp4" aria-label="A 47-second video: the wrong-window mistake, the mic that was never on, and how Cursor Blip fixes both"></video>
+        <figcaption>47 seconds: the mistake, then the fix</figcaption>
+      </figure>
+    </div>
+
+    <section aria-labelledby="why">
+      <div class="why">
+        <p class="pull">Six terminals open. Which one am I talking to? And is the mic even on?</p>
+        <div>
+          <h2 id="why">Why I built it</h2>
+          <p>I work with many AI coding agents at the same time: a few terminals, a couple of editors, sessions running in parallel on different projects. Every window looks nearly the same.</p>
+          <p>When I start dictating a long idea, two things go wrong. I lose track of which window has my keyboard, so my words land in the wrong session. Or I forget to turn dictation on, talk for three minutes through my best idea of the day, and find out nothing was captured.</p>
+          <p>Cursor Blip answers both questions where my eyes already are, at the pointer and the caret. No menu to open and no window to check.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="does">
+      <h2 id="does">What it does</h2>
+      <ul class="does">
+        <li><h3>Outlines the window you are typing into</h3><p>A clear border and a small tag, such as &ldquo;Typing &rarr; Terminal&rdquo;, move to whichever app has your keyboard. With three sessions open, you can see which one is live.</p></li>
+        <li><h3>Highlights the caret</h3><p>A gentle pulse around the text cursor makes it easy to find in a wall of terminal output.</p></li>
+        <li><h3>Turns the pointer into a microphone</h3><p>While any app is using the mic, your pointer changes. If it hasn&rsquo;t, you know before you start talking.</p></li>
+      </ul>
+    </section>
+
+    <section id="install" aria-labelledby="inst">
+      <h2 id="inst">Get it on your Mac</h2>
+      <div class="install">
+        <div class="opt">
+          <h3>Download the DMG</h3>
+          <ol>
+            <li>Download the file and open it.</li>
+            <li>Drag Cursor Blip into Applications.</li>
+            <li>Open it. A short welcome window explains the one permission it needs.</li>
+          </ol>
+          <a class="btn gold" href="https://github.com/stuinfla/cursor-blip/releases/latest/download/Cursor-Blip.dmg" data-cta="download-dmg-2">Download Cursor-Blip.dmg</a>
+        </div>
+        <div class="opt">
+          <h3>Or install in one line</h3>
+          <p>Paste this into Terminal. It downloads the latest version, puts it in your Applications folder and opens it. No admin password needed.</p>
+          <div class="cmd">
+            <code id="cmd">curl -fsSL https://raw.githubusercontent.com/stuinfla/cursor-blip/main/install.sh | bash</code>
+            <button type="button" id="copy" aria-label="Copy the install command">Copy</button>
+          </div>
+        </div>
+      </div>
+      <p class="note" id="notary-note"><strong>First open from the DMG:</strong> Apple&rsquo;s notarization for this build is still in review, so macOS may say it can&rsquo;t verify the developer. To continue, open System Settings, choose Privacy &amp; Security, scroll to the message about Cursor Blip and click Open Anyway. The one-line install above doesn&rsquo;t show this message.</p>
+    </section>
+
+    <section aria-labelledby="builders">
+      <h2 id="builders">From ISO Vision&rsquo;s AI builders section</h2>
+      <div class="tools">
+        <a class="tool" href="https://isovision.ai/ai-routing.html">
+          <h3>AI Subscription Routing</h3>
+          <p>Stretch your Claude, ChatGPT and Gemini seats further with a model ladder and a copy-ready starter kit.</p>
+          <span>Open the playbook</span>
+        </a>
+        <a class="tool" href="https://isovision.ai/gemini-4-neon.html">
+          <h3>Gemini 4 Neon Playbook</h3>
+          <p>A field guide with verified benchmarks, a live cost simulator and a drop-in GEMINI.md kit.</p>
+          <span>Open the guide</span>
+        </a>
+        <a class="tool" href="https://isovision.ai/ai-ui-bakeoff">
+          <h3>AI UI Bakeoff</h3>
+          <p>One prompt, five frontier models, built blind across three Chrome revisions. Inspect each build and cast a vote.</p>
+          <span>Open the bakeoff</span>
+        </a>
+      </div>
+      <p class="more">Cursor Blip is one of the small tools I build for my own agent workflow. See the whole section at <a href="https://isovision.ai/#playbooks">isovision.ai</a>.</p>
+    </section>
+
+    <section id="isovision-cta" class="cta-wrap" aria-label="Work with ISO Vision AI" style="padding-top:0">
+      <div class="cta">
+        <div>
+          <h2>Want help cutting AI spend or shipping production AI systems?</h2>
+          <p>Explore more playbooks, local AI systems and executive consulting with Stuart Kerr at ISO Vision AI.</p>
+        </div>
+        <div class="btns">
+          <a class="back" href="https://isovision.ai/">&larr; Back to ISO Vision AI Home</a>
+          <a class="btn gold" href="https://tidycal.com/stuartkerr" target="_blank" rel="noopener">Book a Strategy Call</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>&copy; 2026 ISO Vision LLC. Cursor Blip is open source under the MIT license.</span>
+    <span><a href="https://github.com/stuinfla/cursor-blip">GitHub</a> &nbsp;&middot;&nbsp; <a href="mailto:stuart@isovision.ai">stuart@isovision.ai</a></span>
+  </footer>
+</div>
+<script>
+(function(){
+  var ua=navigator.userAgent||'',pf=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+  var mac=/Mac/i.test(pf)&&!/iPhone|iPad|iPod/i.test(ua)&&!(navigator.maxTouchPoints>1&&/Mac/i.test(pf)&&/Mobile/i.test(ua));
+  var n=document.getElementById('nomac');if(n&&!mac)n.hidden=false;
+})();
+(function(){
+  var b=document.getElementById('copy'),c=document.getElementById('cmd');
+  if(!b||!c)return;
+  b.addEventListener('click',function(){
+    var t=c.textContent;
+    function ok(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1800)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){sel()})}else{sel()}
+    function sel(){var r=document.createRange();r.selectNodeContents(c);var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+  });
+})();
+</script>
+</body>
+</html>
