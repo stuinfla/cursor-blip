@@ -1,0 +1,6 @@
+build/
+dist/
+.DS_Store
+# Personal files, never published
+Tools/dock-backup*.plist
+Tools/add-to-dock.py

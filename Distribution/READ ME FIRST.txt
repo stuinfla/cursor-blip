@@ -1,0 +1,31 @@
+CURSOR BLIP - READ ME FIRST
+===========================
+
+Cursor Blip puts a bright halo and a big pointer on your mouse, an animated outline around the window
+that has keyboard focus, a beacon on your text cursor, and turns the pointer into a microphone while any
+app is listening to your mic. Never lose your cursor, or send your dictation to the wrong window.
+
+INSTALL
+1. Drag "Cursor Blip" onto the "Applications" folder in this window.
+2. Open "Cursor Blip" from your Applications folder.
+3. Follow the short welcome window. It asks for one permission (Accessibility) and offers to start
+   Cursor Blip when you log in.
+
+IF macOS SAYS IT "CANNOT VERIFY" OR "BLOCKED" THE APP
+(This only happens with copies that are not notarized by Apple.)
+1. Open System Settings > Privacy & Security.
+2. Scroll down to the message about "Cursor Blip" and click "Open Anyway".
+3. Confirm with your Mac password or Touch ID, then click "Open".
+Or, in Terminal, once:
+   xattr -dr com.apple.quarantine "/Applications/Cursor Blip.app"
+
+PRIVACY
+Cursor Blip never records or hears audio, never records your screen, never reads what you type, and never
+connects to the internet. The Accessibility permission is only used to find the active window and text cursor.
+The microphone pointer simply notices that some app has the mic switched on.
+
+SETTINGS
+Click the Cursor Blip icon in the menu bar, then "Settings...". Size, shape, color, hue, animation and the
+shortcut are all there.
+
+SOURCE CODE (free, MIT license): https://github.com/stuinfla/cursor-blip
