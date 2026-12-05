@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cursor Blip: a free Mac app that shows where your words are going</title>
+<meta name="description" content="Cursor Blip is a free, open-source Mac app for people who run many AI coding sessions at once. It outlines the window that has your keyboard and turns your pointer into a microphone whenever dictation is live.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%232dd4bf' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://stuinfla.github.io/cursor-blip/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ISO Vision AI">
+<meta property="og:title" content="Cursor Blip: know where your words are going">
+<meta property="og:description" content="A free Mac app for people running many AI coding sessions. See which window has your keyboard and whether your mic is live.">
+<meta property="og:url" content="https://stuinfla.github.io/cursor-blip/">
+<meta property="og:image" content="https://stuinfla.github.io/cursor-blip/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@sikerr">
+<meta name="twitter:title" content="Cursor Blip: know where your words are going">
+<meta name="twitter:description" content="A free Mac app for people running many AI coding sessions. See which window has your keyboard and whether your mic is live.">
+<meta name="twitter:image" content="https://stuinfla.github.io/cursor-blip/og.png">
+<link rel="preload" href="fonts/cormorant-garamond-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dm-sans-v2.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cursor Blip","applicationCategory":"DeveloperApplication","operatingSystem":"macOS 13 or later","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/stuinfla/cursor-blip/releases/latest/download/Cursor-Blip.dmg","author":{"@type":"Organization","name":"ISO Vision AI","url":"https://isovision.ai/"}}
+</script>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/cormorant-garamond-v1.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/cormorant-garamond-italic-v1.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/dm-sans-v2.woff2) format('woff2')}
+@font-face{font-family:'DM Sans Fallback';src:local('Arial');size-adjust:104%}
+:root{
+  --ink:#0a0a0a;--ink2:#121212;--line:#262626;--steel:#3d3d3d;
+  --gold:#c9a227;--gold-l:#e3c565;--cream:#f5f2ed;--soft:#d6d1c8;--muted:#9c978e;--emerald:#2dd4bf;
+  --blip:#4d7cff;
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans','DM Sans Fallback',system-ui,sans-serif;
+  --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);--spring:cubic-bezier(.3,1.45,.5,1)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--cream);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img,video{max-width:100%}
+.wrap{position:relative;max-width:1280px;margin:0 auto;padding:0 40px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--gold);color:var(--ink);padding:10px 16px;z-index:20}
+.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--gold-l);outline-offset:3px}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 0;position:relative;z-index:3}
+.mark{font-family:var(--serif);font-weight:600;font-size:1.5rem;letter-spacing:.01em;text-decoration:none}
+.mark b{color:var(--gold);font-weight:600}
+.bar nav{display:flex;align-items:center;gap:28px;font-size:.94rem}
+.bar nav a{color:var(--muted);text-decoration:none;transition:color .25s}
+.bar nav a:hover{color:var(--cream)}
+.bar nav a.call{color:var(--ink);background:var(--gold);padding:10px 20px;font-weight:600;border-radius:999px}
+.bar nav a.call:hover{background:var(--gold-l)}
+
+/* buttons */
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border-radius:999px;font:600 1rem var(--sans);text-decoration:none;border:1px solid transparent;transition:background .25s,border-color .25s,transform .3s var(--ease),box-shadow .3s}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.gold{background:var(--gold);color:var(--ink);box-shadow:0 10px 30px -12px rgba(201,162,39,.7)}
+.btn.gold:hover{background:var(--gold-l);transform:translateY(-2px)}
+.btn.line{border-color:var(--steel);color:var(--cream)}
+.btn.line:hover{border-color:var(--gold);transform:translateY(-2px)}
+
+/* hero */
+.bleed{position:relative;overflow-x:clip}
+.hero{position:relative;padding:28px 40px 56px}
+.bleed::before{content:"";position:absolute;right:-12%;top:-140px;width:75%;height:130%;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--blip) 20%,transparent),transparent 75%),radial-gradient(40% 40% at 70% 40%,rgba(201,162,39,.08),transparent 70%);transition:background .6s}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:16px;align-items:center}
+.demo{margin-right:-90px}
+.prod{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:1.05rem;margin:0 0 26px}
+.prod svg{width:30px;height:30px}
+.prod small{font-weight:400;color:var(--muted);font-size:.92rem}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(3.1rem,5.6vw,5.4rem);line-height:.93;letter-spacing:-.02em;margin:0 0 28px}
+.lede{font-size:1.14rem;color:var(--soft);margin:0 0 32px;max-width:31em}
+.facts{margin:18px 0 0;font-size:.92rem;color:var(--muted)}
+.nomac{color:var(--gold-l);max-width:30em}
+.nomac[hidden]{display:none}
+
+/* demo stage */
+.demo{min-width:0}
+.stage{position:relative;aspect-ratio:1000/650;perspective:2200px;perspective-origin:50% 40%;container-type:inline-size;--s:.8;--rx:10deg;--ry:-15deg;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.stage.narrow{aspect-ratio:600/880}
+@container (max-width:900px){.plane{--s:.78}}
+@container (max-width:760px){.plane{--s:.66}}
+@container (max-width:640px){.plane{--s:.55}}
+@container (max-width:520px){.plane{--s:.44}}
+@container (max-width:420px){.plane{--s:.36}}
+.stage::after{content:"";position:absolute;left:10%;right:10%;bottom:-4%;height:22%;pointer-events:none;border-radius:50%;filter:blur(40px);
+  background:radial-gradient(closest-side,rgba(196,180,235,.28),transparent);z-index:0}
+.plane{position:absolute;left:50%;top:50%;width:1000px;height:600px;transform-style:preserve-3d;z-index:1;
+  transform:translate(-50%,-50%) scale(var(--s)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(1.2deg)}
+.stage.narrow .plane{height:820px}
+.screen{position:absolute;inset:0;border-radius:22px;overflow:hidden;
+  background:radial-gradient(70% 60% at 14% 12%,#e6ecf8 0%,transparent 62%),radial-gradient(60% 70% at 92% 92%,#ecdcef 0%,transparent 60%),radial-gradient(50% 50% at 80% 20%,#f1e6cf 0%,transparent 70%),linear-gradient(140deg,#c3cfe9,#d4cbe8 55%,#e2d6cc);
+  box-shadow:0 0 0 1px rgba(255,255,255,.18),0 80px 140px -40px rgba(0,0,0,.9),0 0 160px -30px rgba(170,160,230,.55)}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 38%);pointer-events:none}
+.mb{position:absolute;left:0;right:0;top:0;height:34px;display:flex;align-items:center;gap:22px;padding:0 22px;background:rgba(255,255,255,.42);backdrop-filter:blur(10px);font:500 15px var(--sans);color:#1d1d22}
+.mb b{font-weight:600}
+.mb .sp{flex:1}
+.mb-mic{width:10px;height:10px;border-radius:50%;background:#ff9f0a;opacity:0;transform:scale(.4);transition:opacity .3s,transform .4s var(--spring)}
+.stage.mic .mb-mic{opacity:1;transform:none}
+.win{position:absolute;border-radius:14px;background:#17211b;overflow:hidden;outline:none;
+  transform:translateZ(var(--z,0px));transition:transform .55s var(--spring),box-shadow .55s var(--ease);
+  box-shadow:0 26px 50px -18px rgba(20,24,50,.55),0 0 0 1px rgba(0,0,0,.35)}
+.win.on{box-shadow:0 60px 90px -26px rgba(15,18,45,.75),0 0 0 1px rgba(0,0,0,.35)}
+.tb{height:42px;background:#f3f3f5;display:flex;align-items:center;gap:9px;padding:0 16px;font:600 16px var(--sans);color:#8b8b92}
+.tb i{width:14px;height:14px;border-radius:50%;background:#d7d7dc;transition:background .3s}
+.tb em{font-style:normal;margin-left:10px}
+.win.on .tb{color:#26262b}
+.win.on .tb i:nth-child(1){background:#ff5f57}.win.on .tb i:nth-child(2){background:#febc2e}.win.on .tb i:nth-child(3){background:#28c840}
+.tx{padding:18px 26px;font:17px/1.62 var(--mono);color:#dcf3e3;white-space:pre-wrap;overflow-wrap:anywhere}
+.tx p{margin:0}
+.tx .g{color:#9fc9ad}
+.tx .gap{height:.8em}
+.caret{display:inline-block;position:relative;width:2px;height:1.2em;vertical-align:-.24em;margin-left:1px;background:rgba(220,243,227,.35)}
+.win.on .caret{background:#fff}
+.win.on .caret::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;
+  border:2px solid var(--blip);box-shadow:0 0 16px color-mix(in srgb,var(--blip) 70%,transparent),inset 0 0 10px color-mix(in srgb,var(--blip) 40%,transparent);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.82);opacity:.95}50%{transform:scale(1.08);opacity:.55}}
+.ol{position:absolute;left:0;top:0;width:572px;height:268px;border:3.5px solid var(--blip);border-radius:17px;pointer-events:none;
+  transform:translate3d(234px,312px,46px);
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--blip) 22%,transparent),0 0 40px 2px color-mix(in srgb,var(--blip) 60%,transparent),inset 0 0 22px color-mix(in srgb,var(--blip) 35%,transparent);transition:border-color .4s,box-shadow .4s}
+.tagpill{position:absolute;left:0;top:0;display:flex;align-items:center;gap:9px;white-space:nowrap;pointer-events:none;
+  transform:translate3d(252px,266px,48px);padding:7px 16px 7px 13px;border-radius:999px;background:rgba(18,18,22,.94);color:#fff;font:600 16px var(--sans);box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
+.tagpill i{width:10px;height:10px;border-radius:50%;background:var(--blip);box-shadow:0 0 10px var(--blip)}
+/* pointer (screen space) */
+.ptr{position:absolute;left:0;top:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;will-change:transform}
+.js .ptr.show{opacity:1}
+.ptr .halo{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:2px solid color-mix(in srgb,var(--blip) 85%,white);background:color-mix(in srgb,var(--blip) 16%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--blip) 50%,transparent);transition:opacity .35s,transform .45s var(--spring)}
+.ptr .arrow{position:absolute;left:-2px;top:-2px;width:26px;height:36px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transition:opacity .3s,transform .45s var(--spring);transform-origin:4px 4px}
+.ptr .arrow path{fill:var(--blip);stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.ptr .micb{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.3) rotate(-40deg);
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--blip) 60%,white),var(--blip) 60%,color-mix(in srgb,var(--blip) 70%,black));
+  box-shadow:0 0 0 2px rgba(255,255,255,.9),0 10px 24px -6px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--blip) 70%,transparent);transition:opacity .3s,transform .5s var(--spring)}
+.ptr .micb svg{width:26px;height:26px}
+.ptr .wv{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:2px solid var(--blip);opacity:0}
+.stage.mic .ptr .arrow{opacity:0;transform:scale(.2) rotate(30deg)}
+.stage.mic .ptr .halo{opacity:0;transform:scale(1.6)}
+.stage.mic .ptr .micb{opacity:1;transform:none}
+.stage.mic .ptr .wv{animation:wave 1.8s ease-out infinite}
+.stage.mic .ptr .wv.b{animation-delay:.6s}.stage.mic .ptr .wv.c{animation-delay:1.2s}
+@keyframes wave{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.3);opacity:0}}
+.clk{position:absolute;left:0;top:0;z-index:3;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid var(--blip);opacity:0;pointer-events:none}
+.clk.go{animation:clk .55s ease-out}
+@keyframes clk{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+@media (pointer:fine){.js .stage .win{cursor:none}}
+
+/* demo controls */
+.ctl{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin:6px auto 0;max-width:640px;justify-content:center}
+.ctl[hidden]{display:none}
+.micbtn{display:inline-flex;align-items:center;gap:10px;padding:11px 18px 11px 14px;border-radius:999px;border:1px solid var(--steel);background:rgba(255,255,255,.03);color:var(--cream);font:600 .95rem var(--sans);cursor:pointer;transition:border-color .25s,background .25s}
+.micbtn:hover{border-color:var(--blip)}
+.micbtn .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--graphite,#2a2a2a);transition:background .3s}
+.micbtn .ic svg{width:16px;height:16px}
+.micbtn[aria-pressed="true"]{border-color:var(--blip);background:color-mix(in srgb,var(--blip) 14%,transparent)}
+.micbtn[aria-pressed="true"] .ic{background:var(--blip)}
+.sw{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)}
+.sw button{width:24px;height:24px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--c);box-shadow:0 0 0 2px var(--ink),0 0 0 3px transparent;transition:box-shadow .25s,transform .25s var(--spring)}
+.sw button:hover{transform:scale(1.12)}
+.sw button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--c)}
+.hint{flex-basis:100%;text-align:center;margin:0;font-size:.92rem;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* sections */
+section{padding:120px 0 0}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(2.3rem,4.4vw,3.5rem);line-height:1.02;margin:0 0 22px;letter-spacing:-.01em}
+.sub{color:var(--soft);margin:0 0 40px;max-width:38em;font-size:1.08rem}
+
+/* film */
+.film{margin:0;position:relative}
+.film-frame{position:relative;border-radius:20px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(201,162,39,.35),0 60px 120px -50px rgba(0,0,0,.9)}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.playover{position:absolute;inset:0;border:0;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:flex-start;gap:22px;padding:0 0 clamp(18px,4vw,44px) clamp(18px,4vw,48px);color:#fff;font:inherit;text-align:left;
+  background:linear-gradient(to top,rgba(5,5,8,.82),rgba(5,5,8,.15) 55%,transparent)}
+.playover[hidden]{display:none}
+.pbtn{width:clamp(58px,8vw,92px);height:clamp(58px,8vw,92px);border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--ink);box-shadow:0 0 0 0 rgba(201,162,39,.5);transition:transform .4s var(--spring),box-shadow .4s;flex:none}
+.pbtn svg{width:36%;height:36%;margin-left:6%}
+.playover:hover .pbtn,.playover:focus-visible .pbtn{transform:scale(1.07);box-shadow:0 0 0 14px rgba(201,162,39,.18)}
+.ptxt{font-family:var(--serif);font-weight:600;font-size:clamp(1.4rem,2.8vw,2.3rem);line-height:1.05;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.ptxt small{display:block;font:400 clamp(.85rem,1.3vw,1rem) var(--sans);color:#ddd8cf;margin-top:6px}
+@media (max-width:640px){.playover{align-items:center;justify-content:center;padding:0;background:rgba(5,5,8,.45)}.ptxt{display:none}}
+
+/* why */
+.why{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:72px;align-items:start}
+.pull{font-family:var(--serif);font-weight:500;font-size:clamp(2.1rem,4.2vw,3.6rem);line-height:1.04;letter-spacing:-.01em;margin:0;color:var(--cream)}
+.pull span{display:block;color:var(--muted)}
+.pull span.q{color:var(--gold-l)}
+.story p{margin:0 0 1.15em;max-width:34em;color:var(--soft)}
+.story p:first-of-type{color:var(--cream)}
+.sig{margin-top:26px;font-family:var(--serif);font-style:italic;font-size:1.35rem;color:var(--gold-l)}
+
+/* does */
+.does{list-style:none;margin:0;padding:0}
+.does li{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:56px;align-items:center;padding:34px 0;border-top:1px solid var(--line)}
+.does li:last-child{border-bottom:1px solid var(--line)}
+.does h3{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,2.4vw,2rem);margin:0 0 10px;line-height:1.08}
+.does p{margin:0;color:var(--soft);max-width:32em}
+.vig{position:relative;height:150px;border-radius:16px;overflow:hidden;background:linear-gradient(140deg,#c9d3ea,#d9cfe8 60%,#e6dacd);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.mw{position:absolute;border-radius:8px;background:#17211b;box-shadow:0 12px 24px -10px rgba(20,24,50,.6)}
+.mw::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;border-radius:8px 8px 0 0;background:#f3f3f5}
+.mw.a{left:26px;top:30px;width:170px;height:92px}
+.mw.b{left:160px;top:48px;width:170px;height:84px;outline:2.5px solid var(--blip);outline-offset:3px;box-shadow:0 0 22px color-mix(in srgb,var(--blip) 60%,transparent),0 12px 24px -10px rgba(20,24,50,.6)}
+.mtag{position:absolute;left:168px;top:16px;font:600 11px var(--sans);color:#fff;background:#141418;border-radius:99px;padding:3px 10px 3px 8px;display:flex;gap:6px;align-items:center}
+.mtag i{width:7px;height:7px;border-radius:50%;background:var(--blip)}
+.vig.caretv{display:flex;align-items:center;padding:0 26px;background:#17211b}
+.vig.caretv code{font:15px var(--mono);color:#dcf3e3}
+.vig.caretv .caret{background:#fff}
+.vig.caretv .caret::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:2px solid var(--blip);box-shadow:0 0 14px color-mix(in srgb,var(--blip) 70%,transparent);animation:pulse 1.8s ease-in-out infinite}
+.vig.micv{display:flex;align-items:center;justify-content:center;gap:56px}
+.vig.micv figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;font:500 13px var(--sans);color:#2b2b33}
+.vig.micv .ar{width:26px;height:36px}
+.vig.micv .ar path{fill:var(--blip);stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.vig.micv .mb2{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--blip) 60%,white),var(--blip) 60%);box-shadow:0 0 0 2px #fff,0 0 24px color-mix(in srgb,var(--blip) 60%,transparent)}
+.vig.micv .mb2 svg{width:24px;height:24px}
+.vig.micv .sep{width:46px;height:1px;background:rgba(40,40,50,.35)}
+
+.never{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:56px 0 0;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.never div{padding:26px 26px 28px;border-left:1px solid var(--line)}
+.never div:first-child{border-left:0}
+.never dt{font-family:var(--serif);font-weight:600;font-size:1.4rem;line-height:1.1;margin:0 0 8px;color:var(--cream)}
+.never dd{margin:0;color:var(--muted);font-size:.95rem}
+
+/* install */
+.install{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:stretch}
+.opt{border:1px solid var(--line);border-radius:20px;padding:34px;min-width:0;background:linear-gradient(180deg,#111,#0c0c0c)}
+.opt h3{font-family:var(--serif);font-weight:600;font-size:1.8rem;margin:0 0 14px;line-height:1.1}
+.opt p{margin:0 0 20px;color:var(--soft)}
+.opt ol{margin:0 0 26px;padding:0;list-style:none;counter-reset:s}
+.opt ol li{counter-increment:s;position:relative;padding:0 0 14px 44px;color:var(--soft)}
+.opt ol li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;border:1px solid rgba(201,162,39,.6);color:var(--gold-l);display:grid;place-items:center;font:600 .85rem var(--sans)}
+.termw{border-radius:12px;overflow:hidden;background:#17211b;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 30px 60px -30px rgba(0,0,0,.9)}
+.termw .tb{height:34px;font-size:13px;color:#5d5d64}
+.termw .tb i{width:11px;height:11px}
+.termw .tb i:nth-child(1){background:#ff5f57}.termw .tb i:nth-child(2){background:#febc2e}.termw .tb i:nth-child(3){background:#28c840}
+.cmd{display:flex;align-items:stretch;gap:0}
+.cmd code{flex:1;min-width:0;padding:18px 20px;font:.86rem/1.6 var(--mono);color:#7ee8d3;white-space:normal;overflow-wrap:anywhere}
+.cmd code::before{content:"$ ";color:#6a8f78}
+.cmd button{flex:none;align-self:center;margin:0 14px 0 0;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.06);color:var(--cream);font:600 .88rem var(--sans);padding:9px 18px;cursor:pointer;transition:background .2s,border-color .2s}
+.cmd button:hover{background:rgba(255,255,255,.12);border-color:var(--emerald)}
+.req{margin:18px 0 0;font-size:.92rem;color:var(--muted)}
+.note{margin:28px 0 0;padding:18px 22px;border-radius:14px;border:1px solid rgba(201,162,39,.35);background:rgba(201,162,39,.06);font-size:.96rem;color:var(--soft);max-width:62em}
+.note strong{color:var(--gold-l)}
+
+/* builders */
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.tool{position:relative;display:flex;flex-direction:column;gap:10px;padding:30px 28px 26px;border:1px solid var(--line);border-radius:18px;text-decoration:none;background:#0f0f0f;transition:border-color .3s,transform .35s var(--ease),background .3s}
+.tool:hover{border-color:rgba(201,162,39,.7);transform:translateY(-4px);background:#14120c}
+.tool h3{font-family:var(--serif);font-weight:600;font-size:1.65rem;line-height:1.1;margin:0}
+.tool p{margin:0;color:var(--soft);font-size:.97rem;flex:1}
+.tool span{color:var(--gold-l);font-size:.94rem;font-weight:600;margin-top:8px}
+.more{margin:28px 0 0;color:var(--soft)}
+.more a{color:var(--gold-l);text-underline-offset:4px}
+
+/* cta + footer */
+.cta{border-radius:24px;border:1px solid rgba(201,162,39,.45);background:radial-gradient(80% 140% at 100% 0%,rgba(201,162,39,.14),transparent 60%),#0f0e0b;padding:44px;display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between}
+.cta h2{font-size:clamp(1.8rem,3vw,2.4rem);margin:0 0 10px;max-width:20em}
+.cta p{margin:0;color:var(--soft);max-width:34em}
+.cta p a{color:var(--gold-l);text-underline-offset:4px}
+.cta .back{display:inline-flex;align-items:center;padding:15px 22px;border-radius:999px;border:1px solid var(--steel);color:var(--cream);font:600 1rem var(--sans);text-decoration:none;transition:border-color .25s}
+.cta .back:hover{border-color:var(--cream)}
+footer{padding:48px 0 60px;margin-top:56px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer nav{display:flex;gap:26px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--cream)}
+
+@media (max-width:1060px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .hero-text{display:contents}
+  .prod{order:1;justify-self:start}h1{order:2}.demo{order:3;margin:0 -20px 28px}.lede{order:4}.hero .btns{order:5}.facts{order:6}
+  .hero-text{max-width:640px}
+  .why{grid-template-columns:minmax(0,1fr);gap:40px}
+  .never{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .never div:nth-child(3){border-left:0}
+  .never div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:860px){
+  .install,.tools{grid-template-columns:minmax(0,1fr)}
+  .does li{grid-template-columns:minmax(0,1fr);gap:22px}
+  .vig{max-width:420px}
+  .bar nav a:not(.call){display:none}
+}
+@media (max-width:560px){
+  body{font-size:16px}.wrap{padding:0 20px}.hero{padding:16px 20px 40px}
+  .demo{margin:0 -14px 24px}
+  h1{margin-bottom:8px}.prod{margin-bottom:18px}
+  section{padding-top:88px}
+  .mark{font-size:1.3rem}
+  .bar nav a.call{padding:9px 16px}
+  .opt{padding:24px}.cta{padding:28px}
+  .never{grid-template-columns:minmax(0,1fr)}
+  .never div{border-left:0}
+  .never div+div{border-top:1px solid var(--line)}
+  .cmd{flex-direction:column}
+  .cmd button{align-self:flex-start;margin:0 0 16px 20px}
+  .vig.micv{gap:30px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="bar">
+    <a class="mark" href="https://isovision.ai/" aria-label="ISO Vision AI home">ISO Vision <b>AI</b></a>
+    <nav aria-label="Main">
+      <a href="https://isovision.ai/#playbooks">For AI experts &amp; builders</a>
+      <a class="call" href="https://tidycal.com/stuartkerr" target="_blank" rel="noopener">Book a call</a>
+    </nav>
+  </header>
+</div>
+  <main id="main">
+   <div class="bleed">
+    <div class="wrap hero">
+      <div class="hero-grid">
+        <div class="hero-text">
+          <p class="prod"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="rgba(45,212,191,.18)"/><circle cx="16" cy="16" r="10" fill="none" stroke="#2dd4bf" stroke-width="3.2"/></svg>Cursor Blip <small>free for Mac</small></p>
+          <h1>Know where your words are going.</h1>
+          <p class="lede">A small Mac app for anyone running a lot of AI coding sessions at once. It outlines the window that has your keyboard, marks your caret, and turns your pointer into a microphone whenever an app is listening.</p>
+          <div class="btns">
+            <a class="btn gold" id="dmg" href="https://github.com/stuinfla/cursor-blip/releases/latest/download/Cursor-Blip.dmg" data-cta="download-dmg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+              Download for Mac
+            </a>
+            <a class="btn line" href="https://github.com/stuinfla/cursor-blip" data-cta="github">View the code on GitHub</a>
+          </div>
+          <p class="facts">Free and open source. macOS 13 or later, Apple silicon and Intel. 1.2&nbsp;MB.</p>
+          <p class="facts nomac" id="nomac" hidden>You&rsquo;re not on a Mac, so you can&rsquo;t run Cursor Blip here. Watch the video, and send this page to a Mac user or open it on your Mac.</p>
+        </div>
+
+        <div class="demo">
+          <div class="stage" id="demo" role="group" aria-label="Try it: three coding sessions on a Mac desktop. Click or tab to a session to give it the keyboard, then type.">
+            <div class="plane">
+              <div class="screen" aria-hidden="true">
+                <div class="mb"><b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span><span>Window</span><span class="sp"></span><i class="mb-mic"></i><span>9:41</span></div>
+              </div>
+              <div class="win" data-name="api-server" tabindex="0" aria-label="api-server session" style="left:40px;top:96px;width:540px;height:262px;--z:0px">
+                <div class="tb" aria-hidden="true"><i></i><i></i><i></i><em>api-server</em></div>
+                <div class="tx" aria-hidden="true"><p>&gt; add rate limiting to /v1/orders</p><p class="gap"></p><p class="g">&#9679; Editing src/middleware/limit.ts</p><p class="g">&#9679; Running tests&hellip; 38 passed</p><p class="gap"></p><p class="pl">&gt; <span class="in"></span><span class="caret"></span></p></div>
+              </div>
+              <div class="win" data-name="web-app" tabindex="0" aria-label="web-app session" style="left:440px;top:132px;width:520px;height:262px;--z:5px">
+                <div class="tb" aria-hidden="true"><i></i><i></i><i></i><em>web-app</em></div>
+                <div class="tx" aria-hidden="true"><p>&gt; fix the checkout button on mobile</p><p class="gap"></p><p class="g">&#9679; Editing styles/checkout.css</p><p class="g">&#9679; Running tests&hellip; 112 passed</p><p class="gap"></p><p class="pl">&gt; <span class="in"></span><span class="caret"></span></p></div>
+              </div>
+              <div class="win on" data-name="infra" tabindex="0" aria-label="infra session" style="left:240px;top:318px;width:560px;height:256px;--z:44px">
+                <div class="tb" aria-hidden="true"><i></i><i></i><i></i><em>infra</em></div>
+                <div class="tx" aria-hidden="true"><p>&gt; bump the staging cluster to 4 nodes</p><p class="gap"></p><p class="g">&#9679; Planning terraform changes</p><p class="g">&#9679; Waiting for your approval</p><p class="gap"></p><p class="pl">&gt; <span class="in"></span><span class="caret"></span></p></div>
+              </div>
+              <div class="ol" aria-hidden="true"></div>
+              <div class="tagpill" aria-hidden="true"><i></i>Typing &rarr; Terminal</div>
+            </div>
+            <div class="clk" aria-hidden="true"></div>
+            <div class="ptr" aria-hidden="true">
+              <span class="wv"></span><span class="wv b"></span><span class="wv c"></span>
+              <span class="halo"></span>
+              <svg class="arrow" viewBox="0 0 26 36"><path d="M3 3v25l6.4-6 4.3 9.4 4.2-1.9-4.2-9.3H22z"/></svg>
+              <span class="micb"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span>
+            </div>
+          </div>
+          <div class="ctl" id="democtl" hidden>
+            <button type="button" class="micbtn" id="micbtn" aria-pressed="false">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span>
+              <span class="lbl">Turn the mic on</span>
+            </button>
+            <div class="sw" role="group" aria-label="Outline colour">
+              <span>Outline colour</span>
+              <button type="button" style="--c:#4d7cff" data-c="#4d7cff" aria-pressed="true" aria-label="Blue"></button>
+              <button type="button" style="--c:#2dd4bf" data-c="#2dd4bf" aria-pressed="false" aria-label="Teal"></button>
+              <button type="button" style="--c:#e3c565" data-c="#e3c565" aria-pressed="false" aria-label="Gold"></button>
+              <button type="button" style="--c:#ff6b8b" data-c="#ff6b8b" aria-pressed="false" aria-label="Pink"></button>
+            </div>
+            <p class="hint">Click a session and type. Your words land where the outline is.</p>
+            <p class="sr" id="demosay" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+   </div>
+   <div class="wrap">
+
+    <section aria-labelledby="film">
+      <h2 id="film">Thirty seconds, in my own voice</h2>
+      <p class="sub">The real app on three coding sessions, plus its settings window. Turn your sound on.</p>
+      <figure class="film">
+        <div class="film-frame">
+          <video id="vid" controls playsinline preload="metadata" poster="poster.jpg" src="cursor-blip.mp4" aria-label="A 30-second video showing Cursor Blip across three open coding sessions"></video>
+          <button type="button" class="playover" id="playover" hidden aria-label="Play the 30-second video">
+            <span class="pbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z" fill="currentColor"/></svg></span>
+            <span class="ptxt">Watch it work<small>30 seconds: three coding sessions, one keyboard</small></span>
+          </button>
+        </div>
+      </figure>
+    </section>
+
+    <section aria-labelledby="why">
+      <div class="why">
+        <p class="pull"><span>Six terminals open.</span><span class="q">Which one am I talking to?</span><span>And is the mic even on?</span></p>
+        <div class="story">
+          <h2 id="why">Why I built it</h2>
+          <p>I work with many AI coding agents at the same time: a few terminals, a couple of editors, sessions running in parallel on different projects. Every window looks nearly the same.</p>
+          <p>When I start dictating a long idea, two things go wrong. I lose track of which window has my keyboard, so my words land in the wrong session. Or I forget to turn dictation on, talk for two minutes through my best idea of the day, and find out nothing was captured.</p>
+          <p>Cursor Blip answers both questions where my eyes already are, at the pointer and the caret. No menu to open and no window to check.</p>
+          <p class="sig">Stuart Kerr, ISO Vision AI</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="does">
+      <h2 id="does">What it does</h2>
+      <p class="sub">Three things, and nothing else.</p>
+      <ul class="does">
+        <li>
+          <div class="vig" aria-hidden="true"><span class="mw a"></span><span class="mw b"></span><span class="mtag"><i></i>Typing &rarr; Terminal</span></div>
+          <div><h3>Outlines the window you are typing into</h3><p>A clear border and a small tag, such as &ldquo;Typing &rarr; Terminal&rdquo;, move to whichever app has your keyboard. With three sessions open, you can see which one is live.</p></div>
+        </li>
+        <li>
+          <div class="vig caretv" aria-hidden="true"><code>&gt; also add a retry with<span class="caret"></span></code></div>
+          <div><h3>Highlights the caret</h3><p>A gentle pulse around the text cursor makes it easy to find in a wall of terminal output.</p></div>
+        </li>
+        <li>
+          <div class="vig micv" aria-hidden="true">
+            <figure><svg class="ar" viewBox="0 0 26 36"><path d="M3 3v25l6.4-6 4.3 9.4 4.2-1.9-4.2-9.3H22z"/></svg><figcaption>Mic off</figcaption></figure>
+            <span class="sep"></span>
+            <figure><span class="mb2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><figcaption>Mic on</figcaption></figure>
+          </div>
+          <div><h3>Turns the pointer into a microphone</h3><p>While any app is using the mic, your pointer changes. If it hasn&rsquo;t, you know before you start talking.</p></div>
+        </li>
+      </ul>
+      <dl class="never">
+        <div><dt>Stays on your Mac</dt><dd>Everything runs locally. There is no network code in it.</dd></div>
+        <div><dt>Never records audio</dt><dd>It only asks macOS whether a mic is in use.</dd></div>
+        <div><dt>One permission</dt><dd>Accessibility, explained in a short welcome window on first launch.</dd></div>
+        <div><dt>Free and open</dt><dd>MIT licensed. Read every line on GitHub.</dd></div>
+      </dl>
+    </section>
+
+    <section id="install" aria-labelledby="inst">
+      <h2 id="inst">Get it on your Mac</h2>
+      <p class="sub">Two ways in. Both take under a minute.</p>
+      <div class="install">
+        <div class="opt">
+          <h3>Download the DMG</h3>
+          <ol>
+            <li>Download the file and open it.</li>
+            <li>Drag Cursor Blip into Applications.</li>
+            <li>Open it. A short welcome window explains the one permission it needs.</li>
+          </ol>
+          <a class="btn gold" href="https://github.com/stuinfla/cursor-blip/releases/latest/download/Cursor-Blip.dmg" data-cta="download-dmg-2">Download Cursor-Blip.dmg</a>
+        </div>
+        <div class="opt">
+          <h3>Or install in one line</h3>
+          <p>Paste this into Terminal. It downloads the latest version, puts it in your Applications folder and opens it. No admin password needed.</p>
+          <div class="termw">
+            <div class="tb" aria-hidden="true"><i></i><i></i><i></i><em>Terminal</em></div>
+            <div class="cmd">
+              <code id="cmd">curl -fsSL https://raw.githubusercontent.com/stuinfla/cursor-blip/main/install.sh | bash</code>
+              <button type="button" id="copy" aria-label="Copy the install command">Copy</button>
+            </div>
+          </div>
+          <p class="req">macOS 13 or later. Apple silicon and Intel. 1.2&nbsp;MB.</p>
+        </div>
+      </div>
+      <p class="note" id="notary-note"><strong>First open from the DMG:</strong> Apple&rsquo;s notarization for this build is still in review, so macOS may say it can&rsquo;t verify the developer. To continue, open System Settings, choose Privacy &amp; Security, scroll to the message about Cursor Blip and click Open Anyway. The one-line install above doesn&rsquo;t show this message.</p>
+    </section>
+
+    <section aria-labelledby="builders">
+      <h2 id="builders">From ISO Vision&rsquo;s AI builders section</h2>
+      <p class="sub">Cursor Blip is one of the small tools I build for my own agent workflow. A few more from the same shelf.</p>
+      <div class="tools">
+        <a class="tool" href="https://isovision.ai/ai-routing.html">
+          <h3>AI Subscription Routing</h3>
+          <p>Stretch your Claude, ChatGPT and Gemini seats further with a model ladder and a copy-ready starter kit.</p>
+          <span>Open the playbook</span>
+        </a>
+        <a class="tool" href="https://isovision.ai/gemini-4-neon.html">
+          <h3>Gemini 4 Neon Playbook</h3>
+          <p>A field guide with verified benchmarks, a live cost simulator and a drop-in GEMINI.md kit.</p>
+          <span>Open the guide</span>
+        </a>
+        <a class="tool" href="https://isovision.ai/ai-ui-bakeoff">
+          <h3>AI UI Bakeoff</h3>
+          <p>One prompt, five frontier models, built blind across three Chrome revisions. Inspect each build and cast a vote.</p>
+          <span>Open the bakeoff</span>
+        </a>
+      </div>
+      <p class="more">See the whole section at <a href="https://isovision.ai/#playbooks">isovision.ai</a>.</p>
+    </section>
+
+    <section id="isovision-cta" aria-label="Work with ISO Vision AI">
+      <div class="cta">
+        <div>
+          <h2>Want help cutting AI spend or shipping production AI systems?</h2>
+          <p>Explore more playbooks, local AI systems and executive consulting with Stuart Kerr at ISO Vision AI. Or write to <a href="mailto:stuart@isovision.ai">stuart@isovision.ai</a>.</p>
+        </div>
+        <div class="btns">
+          <a class="back" href="https://isovision.ai/">&larr; Back to ISO Vision AI Home</a>
+          <a class="btn gold" href="https://tidycal.com/stuartkerr" target="_blank" rel="noopener">Book a Strategy Call</a>
+        </div>
+      </div>
+    </section>
+   </div>
+  </main>
+<div class="wrap">
+  <footer>
+    <span>&copy; 2026 ISO Vision LLC. Cursor Blip is open source under the MIT license.</span>
+    <nav aria-label="Footer"><a href="https://github.com/stuinfla/cursor-blip">GitHub</a><a href="mailto:stuart@isovision.ai">stuart@isovision.ai</a></nav>
+  </footer>
+</div>
+<script>
+(function(){
+  var ua=navigator.userAgent||'',pf=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+  var mac=/Mac/i.test(pf)&&!/iPhone|iPad|iPod/i.test(ua)&&!(navigator.maxTouchPoints>1&&/Mac/i.test(pf)&&/Mobile/i.test(ua));
+  var n=document.getElementById('nomac');if(n&&!mac)n.hidden=false;
+})();
+(function(){
+  var b=document.getElementById('copy'),c=document.getElementById('cmd');
+  if(!b||!c)return;
+  b.addEventListener('click',function(){
+    var t=c.textContent;
+    function ok(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1800)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){sel()})}else{sel()}
+    function sel(){var r=document.createRange();r.selectNodeContents(c);var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');ok()}catch(e){}}
+  });
+})();
+(function(){
+  var v=document.getElementById('vid'),o=document.getElementById('playover');
+  if(!v||!o)return;
+  o.hidden=false;v.removeAttribute('controls');
+  function hide(){o.hidden=true;v.setAttribute('controls','')}
+  o.addEventListener('click',function(){hide();var p=v.play();if(p&&p.catch)p.catch(function(){});v.focus()});
+  v.addEventListener('play',hide);
+})();
+(function(){
+  var stage=document.getElementById('demo');
+  if(!stage||!window.requestAnimationFrame)return;
+  document.documentElement.classList.add('js');
+  var plane=stage.querySelector('.plane'),wins=[].slice.call(stage.querySelectorAll('.win'));
+  var ol=stage.querySelector('.ol'),tag=stage.querySelector('.tagpill'),ptr=stage.querySelector('.ptr'),clk=stage.querySelector('.clk');
+  var ctl=document.getElementById('democtl'),micBtn=document.getElementById('micbtn'),say=document.getElementById('demosay');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ctl.hidden=false;
+  var L={wide:{w:1000,h:600,rx:10,ry:-15,r:[[40,96,540,262],[440,132,520,262],[240,318,560,256]]},
+         narrow:{w:600,h:820,rx:9,ry:-7,r:[[20,92,470,236],[110,290,470,236],[24,516,552,272]]}};
+  var lay=L.wide,mode='',active=2,order=[0,1,2];
+  var O={x:234,y:312,w:572,h:268,vx:0,vy:0,vw:0,vh:0};
+  var P={x:0,y:0,tx:0,ty:0,tw:null,mouse:false};
+  var T={x:0,y:0,tx:0,ty:0};
+  var engaged=false,paused=false,visible=true,clock=0,mic=false,dictTok=0;
+
+  function tgt(){var r=lay.r[active];return{x:r[0]-6,y:r[1]-6,w:r[2]+12,h:r[3]+12}}
+  function snap(){var t=tgt();O.x=t.x;O.y=t.y;O.w=t.w;O.h=t.h;O.vx=O.vy=O.vw=O.vh=0}
+  function stack(){
+    order.splice(order.indexOf(active),1);order.push(active);
+    wins.forEach(function(w,i){w.style.setProperty('--z',(i===active?44:order.indexOf(i)*5)+'px');w.classList.toggle('on',i===active)});
+  }
+  function layout(){
+    var cw=stage.clientWidth,m=cw<620?'narrow':'wide';
+    if(m!==mode){
+      mode=m;lay=L[m];stage.classList.toggle('narrow',m==='narrow');
+      plane.style.width=lay.w+'px';plane.style.height=lay.h+'px';
+      wins.forEach(function(w,i){var r=lay.r[i];w.style.left=r[0]+'px';w.style.top=r[1]+'px';w.style.width=r[2]+'px';w.style.height=r[3]+'px'});
+      snap();
+    }
+    var s=Math.min(stage.clientWidth/lay.w,stage.clientHeight/lay.h)*(m==='narrow'?.92:.9);
+    plane.style.setProperty('--s',s.toFixed(4));
+  }
+  function activate(i,user){
+    if(i===active){return}
+    active=i;stack();if(reduce)snap();
+    if(user)say.textContent='Typing → Terminal: '+wins[i].getAttribute('data-name')+' session has the keyboard';
+  }
+  function local(cx,cy){var r=stage.getBoundingClientRect();return{x:cx-r.left,y:cy-r.top}}
+  function winPoint(i){var r=wins[i].getBoundingClientRect(),s=stage.getBoundingClientRect();return{x:r.left-s.left+r.width*.58,y:r.top-s.top+r.height*.62}}
+  function input(i){return wins[i].querySelector('.in')}
+
+  /* frame loop */
+  var last=0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    var dt=Math.min(.05,(now-(last||now))/1000);last=now;
+    if(!visible)return;
+    if(!paused&&!engaged)clock+=dt*1000;
+    var t=tgt();
+    if(reduce){snap()}else{
+      var K=300,D=24;
+      ['x','y','w','h'].forEach(function(k){var v='v'+k;var a=K*(t[k]-O[k])-D*O[v];O[v]+=a*dt;O[k]+=O[v]*dt});
+    }
+    ol.style.transform='translate3d('+O.x.toFixed(2)+'px,'+O.y.toFixed(2)+'px,46px)';
+    ol.style.width=O.w.toFixed(2)+'px';ol.style.height=O.h.toFixed(2)+'px';
+    tag.style.transform='translate3d('+(O.x+18).toFixed(2)+'px,'+(O.y-46).toFixed(2)+'px,48px)';
+    if(!reduce){T.x+=(T.tx-T.x)*(1-Math.exp(-dt*4));T.y+=(T.ty-T.y)*(1-Math.exp(-dt*4))}
+    stage.style.setProperty('--rx',(lay.rx+T.y).toFixed(3)+'deg');stage.style.setProperty('--ry',(lay.ry+T.x).toFixed(3)+'deg');
+    if(P.tw){
+      var k=Math.min(1,(clock-P.tw.t0)/P.tw.d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+      P.x=P.tw.x0+(P.tw.x1-P.tw.x0)*e;P.y=P.tw.y0+(P.tw.y1-P.tw.y0)*e-Math.sin(Math.PI*e)*P.tw.arc;
+      if(k>=1)P.tw=null;
+    }else{
+      var rate=P.mouse?60:9;P.x+=(P.tx-P.x)*(1-Math.exp(-dt*rate));P.y+=(P.ty-P.y)*(1-Math.exp(-dt*rate));
+      if(reduce){P.x=P.tx;P.y=P.ty}
+    }
+    ptr.style.transform='translate3d('+P.x.toFixed(1)+'px,'+P.y.toFixed(1)+'px,0)';
+  }
+
+  /* scripted tour */
+  function wait(ms){return new Promise(function(res){var end=clock+ms;(function c(){if(engaged)return;if(clock>=end)res();else setTimeout(c,30)})()})}
+  function moveTo(p,d){P.tw={x0:P.x,y0:P.y,x1:p.x,y1:p.y,t0:clock,d:d,arc:Math.min(60,Math.hypot(p.x-P.x,p.y-P.y)*.12)};P.tx=p.x;P.ty=p.y;return wait(d+60)}
+  function click(){clk.style.left=P.x+'px';clk.style.top=P.y+'px';clk.classList.remove('go');void clk.offsetWidth;clk.classList.add('go')}
+  function focusWin(i){return moveTo(winPoint(i),850).then(function(){click();activate(i,false);return wait(450)})}
+  function typeIn(i,s,slow){var el=input(i),k=0;return new Promise(function(res){(function n(){if(engaged)return;if(k>=s.length)return res();
+      if(slow){var j=s.indexOf(' ',k+1);j=j<0?s.length:j+1;el.textContent+=s.slice(k,j);k=j;wait(170+Math.random()*120).then(n)}
+      else{el.textContent+=s[k++];wait(38+Math.random()*70).then(n)}})()})}
+  function setMic(on){mic=on;stage.classList.toggle('mic',on);micBtn.setAttribute('aria-pressed',on?'true':'false');micBtn.querySelector('.lbl').textContent=on?'Turn the mic off':'Turn the mic on'}
+  function clearAll(){wins.forEach(function(w,i){input(i).textContent=''})}
+  function tour(){
+    if(engaged)return;
+    focusWin(1).then(function(){return typeIn(1,'make the nav sticky')})
+    .then(function(){return wait(900)}).then(function(){return focusWin(2)})
+    .then(function(){return wait(300)}).then(function(){setMic(true);return wait(700)})
+    .then(function(){return typeIn(2,'also add a retry with backoff',true)})
+    .then(function(){return wait(800)}).then(function(){setMic(false);return wait(900)})
+    .then(function(){return focusWin(0)}).then(function(){return typeIn(0,'add a test for the 429')})
+    .then(function(){return wait(1600)}).then(function(){clearAll();return wait(300)}).then(tour);
+  }
+  function engage(){if(engaged)return;engaged=true;P.tw=null;if(mic)setMic(false)}
+
+  /* visitor input */
+  stage.addEventListener('pointermove',function(e){
+    if(e.pointerType!=='mouse')return;
+    var p=local(e.clientX,e.clientY);P.mouse=true;P.tw=null;P.tx=p.x;P.ty=p.y;paused=true;ptr.classList.add('show');
+  });
+  stage.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'){P.mouse=false;paused=false}});
+  wins.forEach(function(w,i){
+    w.addEventListener('pointerdown',function(e){
+      engage();var p=local(e.clientX,e.clientY);P.tx=p.x;P.ty=p.y;if(e.pointerType!=='mouse'){P.mouse=false}
+      ptr.classList.add('show');P.x=P.mouse?p.x:P.x;P.y=P.mouse?p.y:P.y;
+      setTimeout(function(){clk.style.left=p.x+'px';clk.style.top=p.y+'px';clk.classList.remove('go');void clk.offsetWidth;clk.classList.add('go')},e.pointerType==='mouse'?0:220);
+      activate(i,true);
+    });
+    w.addEventListener('focus',function(){engage();activate(i,true)});
+    w.addEventListener('keydown',function(e){
+      if(e.metaKey||e.ctrlKey||e.altKey)return;
+      activate(i,true);var el=input(i);
+      if(e.key.length===1){engage();if(el.textContent.length<46)el.textContent+=e.key;e.preventDefault()}
+      else if(e.key==='Backspace'){engage();el.textContent=el.textContent.slice(0,-1);e.preventDefault()}
+      else if(e.key==='Enter'){engage();el.textContent='';e.preventDefault()}
+    });
+  });
+  micBtn.addEventListener('click',function(){
+    engage();setMic(!mic);var tok=++dictTok;
+    if(!ptr.classList.contains('show')){var p=winPoint(active);P.x=P.tx=p.x;P.y=P.ty=p.y;ptr.classList.add('show')}
+    if(mic){
+      var el=input(active),words='also add a retry with backoff'.split(' '),k=0,pre=el.textContent&&!/ $/.test(el.textContent)?' ':'';
+      if(el.textContent.length>30)el.textContent='';pre=el.textContent?pre:'';
+      if(reduce){el.textContent+=pre+words.join(' ');return}
+      (function n(){if(tok!==dictTok||!mic||k>=words.length)return;el.textContent+=(k?' ':pre)+words[k++];setTimeout(n,260)})();
+    }
+  });
+  [].forEach.call(document.querySelectorAll('.sw button'),function(b,_,all){
+    b.addEventListener('click',function(){
+      document.documentElement.style.setProperty('--blip',b.getAttribute('data-c'));
+      [].forEach.call(document.querySelectorAll('.sw button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    });
+  });
+  if(!reduce){
+    window.addEventListener('pointermove',function(e){
+      if(e.pointerType!=='mouse')return;
+      var r=stage.getBoundingClientRect();
+      T.tx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/r.width))*5;
+      T.ty=-Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/r.height))*4;
+    },{passive:true});
+  }
+  if('IntersectionObserver' in window){new IntersectionObserver(function(es){visible=es[0].isIntersecting}).observe(stage)}
+  if(window.ResizeObserver){new ResizeObserver(layout).observe(stage)}else{window.addEventListener('resize',layout)}
+  layout();stack();snap();
+  var p0=winPoint(2);P.x=P.tx=p0.x+40;P.y=P.ty=p0.y+30;
+  requestAnimationFrame(frame);
+  if(!reduce){ptr.classList.add('show');setTimeout(tour,900)}
+})();
+</script>
+</body>
+</html>
