@@ -11,18 +11,12 @@ body{width:1200px;height:630px;background:#f2f5f1;position:relative;overflow:hid
 h1{font:800 76px/0.98 "Bricolage Grotesque";letter-spacing:-.04em;margin:58px 0 0}
 .sub{position:absolute;left:64px;bottom:62px;font-size:25px;font-weight:600;color:#33433b;display:flex;gap:14px;align-items:center}
 .sub b{background:#22d98a;color:#12201a;border-radius:12px;padding:9px 18px}
-#frame{position:absolute;left:590px;top:60px;width:760px;box-shadow:0 40px 70px -30px rgba(40,50,110,.5);border-radius:24px}
+#frame{position:absolute;left:560px;top:90px;width:700px;box-shadow:0 40px 70px -30px rgba(40,50,110,.5);border-radius:24px}
 </style></head>
 <body>
 <div class="l"><div class="brand"><i></i>Cursor Blip</div><h1>Know where your words are going.</h1></div>
 <div class="sub"><b>Free for Mac</b><span>Open source</span></div>
-<div class="desk-frame" id="frame"></div>
-<script src="desk.js"></script>
+<img id="frame" src="shot.jpg" style="border-radius:24px">
 <script>
-var d=Desk.mount(document.getElementById("frame"),{});
-d.typed("Follow up with Maria about the pilot. We kick off Monday, and I'll send the proposal by Friday.");
-d.activate(4);d.dictating(true);d.snapPointer(520,410);
-d.state.rect={x:290,y:158,w:430,h:340};
-for(var i=0;i<20;i++)d.tick(1/30);
-document.fonts.ready.then(function(){d.tick(1/30);document.body.dataset.ready=1});
+document.fonts.ready.then(function(){var i=document.getElementById("frame");(i.complete?Promise.resolve():new Promise(function(r){i.onload=r})).then(function(){document.body.dataset.ready=1})});
 </script></body></html>
