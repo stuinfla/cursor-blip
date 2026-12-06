@@ -148,11 +148,26 @@ class HaloView: NSView {
     }
 
     private func drawMic(_ ctx: CGContext, at c: CGPoint, r: CGFloat) {
+        // "On air": while you are dictating, the whole microphone is red, whatever pointer colour you chose.
+        let saved = color
+        color = NSColor(red: 1.0, green: 0.23, blue: 0.19, alpha: 1)
+        defer { color = saved }
+
+        // A slow, steady pulse (about one breath every 2.4 s) so it reads as live: the mic swells a few percent and a soft red glow rises behind it.
+        let s = CGFloat((sin(dictPhase * 2.6) + 1) / 2)
+        let rp = r * (1 + 0.06 * s)
+        let gr = max(rp * 0.64, 24) * 1.9
+        if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                              colors: [color.withAlphaComponent(0.10 + 0.22 * s).cgColor,
+                                       color.withAlphaComponent(0).cgColor] as CFArray, locations: [0, 1]) {
+            ctx.drawRadialGradient(g, startCenter: c, startRadius: 0, endCenter: c, endRadius: gr, options: [])
+        }
+
         switch micStyle {
-        case .studio: drawStudioMic(ctx, at: c, r: r)
-        case .badge:  drawBadgeMic(ctx, at: c, r: r)
-        case .orb:    drawOrbMic(ctx, at: c, r: r)
-        case .waves:  drawWavesMic(ctx, at: c, r: r)
+        case .studio: drawStudioMic(ctx, at: c, r: rp)
+        case .badge:  drawBadgeMic(ctx, at: c, r: rp)
+        case .orb:    drawOrbMic(ctx, at: c, r: rp)
+        case .waves:  drawWavesMic(ctx, at: c, r: rp)
         }
     }
 
@@ -459,24 +474,26 @@ final class OutlineView: NSView {
             l.removeAllAnimations()
         }
 
-        base.strokeColor = color.withAlphaComponent(0.9).cgColor
+        // Quiet by default: a steady, slightly translucent line with a soft glow. It should catch the eye, not hold it.
+        base.strokeColor = color.withAlphaComponent(0.7).cgColor
         base.lineWidth = width
         base.shadowColor = color.cgColor
-        base.shadowRadius = 9
-        base.shadowOpacity = 0.7
+        base.shadowRadius = 5
+        base.shadowOpacity = 0.4
         base.opacity = 1
 
         let bright = color.blended(withFraction: 0.6, of: .white) ?? .white
-        let fractions: [CGFloat] = [0.20, 0.13, 0.075, 0.03]
-        let alphas: [CGFloat] = [0.20, 0.38, 0.65, 1.0]
+        // A short, faint comet: about half the old length and well under half the old brightness.
+        let fractions: [CGFloat] = [0.10, 0.065, 0.038, 0.015]
+        let alphas: [CGFloat] = [0.08, 0.16, 0.28, 0.42]
         for (i, t) in tails.enumerated() {
             let seg = perimeter * fractions[i]
             t.strokeColor = bright.withAlphaComponent(alphas[i]).cgColor
-            t.lineWidth = width + 0.6
+            t.lineWidth = max(1.5, width * 0.8)
             t.lineDashPattern = [NSNumber(value: Double(seg)), NSNumber(value: Double(perimeter - seg))]
             t.shadowColor = bright.cgColor
-            t.shadowRadius = 6
-            t.shadowOpacity = Float(alphas[i]) * 0.9
+            t.shadowRadius = 3
+            t.shadowOpacity = Float(alphas[i]) * 0.5
             t.isHidden = animation != .chase
         }
 
@@ -490,14 +507,14 @@ final class OutlineView: NSView {
             addBreathing(radiusFrom: 4, radiusTo: 20, opacityFrom: 0.7, duration: 1.6)
 
         case .chase:
-            addBreathing(radiusFrom: 6, radiusTo: 12, opacityFrom: 0.85, duration: 2.2)
+            addBreathing(radiusFrom: 4, radiusTo: 7, opacityFrom: 0.92, duration: 3.4)
             for (i, t) in tails.enumerated() {
                 // All four segments share one head position, so together they read as a comet with a fading tail.
                 let seg = perimeter * fractions[i]
                 let a = CABasicAnimation(keyPath: "lineDashPhase")
                 a.fromValue = seg
                 a.toValue = seg - perimeter
-                a.duration = 3.2
+                a.duration = 7.5      // a slow, calm lap
                 a.repeatCount = .infinity
                 a.timingFunction = CAMediaTimingFunction(name: .linear)
                 t.add(a, forKey: "chase")
@@ -541,14 +558,14 @@ final class OutlineView: NSView {
     /// One bright swell of the border (focus moved here, or "find my cursor").
     func burst() {
         let w = CABasicAnimation(keyPath: "lineWidth")
-        w.fromValue = base.lineWidth * 2.4
+        w.fromValue = base.lineWidth * 1.8
         w.toValue = base.lineWidth
         w.duration = 0.9
         w.timingFunction = CAMediaTimingFunction(name: .easeOut)
         base.add(w, forKey: "burst-width")
 
         let s = CABasicAnimation(keyPath: "shadowRadius")
-        s.fromValue = 36
+        s.fromValue = 22
         s.toValue = base.shadowRadius
         s.duration = 0.9
         s.timingFunction = CAMediaTimingFunction(name: .easeOut)

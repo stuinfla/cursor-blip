@@ -97,6 +97,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         flash()   // visible confirmation that the app is running
 
+        // Keep Cursor Blip current: check GitHub for a newer, notarized release (see Updater.swift).
+        Updater.shared.isBusy = { [weak self] in self?.dictating ?? false }
+        Updater.shared.log = { [weak self] m in self?.blipLog(m) }
+        Updater.shared.start()
+
         if !UserDefaults.standard.bool(forKey: "onboardingDone") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { Windows.showOnboarding() }
         }
@@ -600,6 +605,12 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(m, "Settings…", #selector(openSettings), key: ",")
         add(m, "Welcome & permissions…", #selector(openWelcome))
         add(m, "Launch at login", #selector(toggleLogin), checked: LoginItem.enabled)
+        if let v = Updater.shared.readyVersion {
+            add(m, "Restart to update to \(v)", #selector(restartForUpdate))
+        } else {
+            add(m, "Check for updates…", #selector(checkForUpdates))
+        }
+        add(m, "Update automatically", #selector(toggleAutoUpdate), checked: Updater.shared.automatic)
 
         m.addItem(.separator())
         if AXIsProcessTrusted() {
@@ -633,6 +644,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    @objc func checkForUpdates() { Updater.shared.check(manual: true) }
+    @objc func restartForUpdate() { Updater.shared.installNow() }
+    @objc func toggleAutoUpdate() { Updater.shared.automatic.toggle() }
     @objc func grantAX() { Permissions.requestAccessibility() }
 
     @objc func quit() { NSApp.terminate(nil) }

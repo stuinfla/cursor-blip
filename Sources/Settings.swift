@@ -2,7 +2,7 @@ import SwiftUI
 import Carbon
 import ServiceManagement
 
-let appVersion = "1.3.4"
+let appVersion = "1.4.0"
 let settingsChanged = Notification.Name("CursorBlipSettingsChanged")
 
 // MARK: - Colors
