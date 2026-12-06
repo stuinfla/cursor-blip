@@ -51,8 +51,7 @@ curl -fsSL https://raw.githubusercontent.com/stuinfla/cursor-blip/main/install.s
 **Or** download [`Cursor-Blip.dmg`](https://github.com/stuinfla/cursor-blip/releases/latest/download/Cursor-Blip.dmg),
 drag the app to Applications and open it. Requires macOS 13 or newer; works on Apple Silicon and Intel.
 
-If macOS says it can't verify the app: System Settings → Privacy & Security → **Open Anyway**.
-(The app is signed with a Developer ID; Apple's notarization review for this build is still in progress. The one-line install doesn't show that message.)
+The app is signed with a Developer ID and notarized by Apple, so it opens without a warning.
 
 ## Privacy
 
